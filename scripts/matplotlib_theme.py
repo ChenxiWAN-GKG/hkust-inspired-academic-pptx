@@ -1,4 +1,4 @@
-"""Drop-in Matplotlib theme matching HKUST_Swiss_Scientific_Template.pptx.
+"""Drop-in Matplotlib theme matching HKUST_Inspired_Academic_Template.pptx.
 
 Usage:
     from scripts.matplotlib_theme import PALETTE, apply_theme

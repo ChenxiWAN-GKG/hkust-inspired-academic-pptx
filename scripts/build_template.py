@@ -19,7 +19,7 @@ from pptx.oxml.ns import qn
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches, Pt
 
-OUT_PATH = Path(__file__).resolve().parent.parent / "template" / "HKUST_Swiss_Scientific_Template.pptx"
+OUT_PATH = Path(__file__).resolve().parent.parent / "template" / "HKUST_Inspired_Academic_Template.pptx"
 
 # Brand Chrome (Cover, Section Break, Closing Panel & Chrome ONLY)
 HKUST_BLUE  = RGBColor(0x00, 0x33, 0x66)

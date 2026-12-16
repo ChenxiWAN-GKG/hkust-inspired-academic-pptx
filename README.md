@@ -22,7 +22,7 @@ Classic deep navy (`#003366`) and gold (`#E0B44C`) anchor the Cover, Section Bre
 
 ## Quick Start
 
-1. Download **[template/HKUST_Swiss_Scientific_Template.pptx](template/HKUST_Swiss_Scientific_Template.pptx)** (56 KB, 100% native vector shapes).
+1. Download **[template/HKUST_Inspired_Academic_Template.pptx](template/HKUST_Inspired_Academic_Template.pptx)** (56 KB, 100% native vector shapes).
 2. Open in **PowerPoint** or **Keynote** and duplicate whichever layouts fit your talk.
 3. Click any gray visual placeholder **once** and press `Delete` to replace it with your own 300-DPI figure.
 4. Footer page numbers use native OpenXML automatic slide-number fields — they renumber automatically as you add or reorder slides.
