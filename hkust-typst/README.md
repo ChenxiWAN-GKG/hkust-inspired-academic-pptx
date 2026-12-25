@@ -204,3 +204,13 @@ The canonical agent skill lives at [`skills/hkust-slides/SKILL.md`](../skills/hk
   > `/hkust-slides` Build a 20-minute talk on [topic] from [paper.pdf] for an engineering audience.
 - **With plain `/write-slides` (no extra skill install needed):**
   > `/write-slides` Build a 20-minute talk on [topic] from [paper.pdf], following `skills/hkust-slides/SKILL.md` for HKUST theme setup, layouts, fonts, and build flags.
+
+Both routes use a **file-based outline workflow with checkbox locking**: the agent
+writes its draft slide plan to `slides/<talk-name>/outline.md` as plain Markdown
+checkboxes (`- [ ]`, with title, layout, figure/CeTZ/placeholder plan, bullets, and
+citations per slide) and stops. Edit that file directly, check `- [x]` on any slide
+you want **locked** (the agent will not modify locked slides in `outline.md` or
+`main.typ`), or reply with changes; the agent re-reads `outline.md` from disk on every
+round and **does not write `main.typ` until you explicitly approve** (e.g. "build it").
+Keep `outline.md` in the talk folder so the plan and lock state travel with the deck
+in git.

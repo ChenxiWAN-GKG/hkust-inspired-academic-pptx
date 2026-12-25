@@ -315,7 +315,7 @@
                   sizes.chrome * 0.95,
                   pal.cover_slot_text,
                   "Optional Cover Graphic",
-                  weight: "normal",
+                  weight: "regular",
                   style: "italic",
                 )),
               )

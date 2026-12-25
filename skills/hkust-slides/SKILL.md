@@ -9,22 +9,117 @@ Build publication-grade Typst + Touying slide decks in the HKUST / HKUST(GZ) hou
 style (`960 × 540 pt`, exact 1:1 16:9 PPTX geometry) on top of
 `@preview/sci-brain-slides` (Typst `0.14.0+`, verified on `0.15.1`).
 
-## 1. Workflow: compose with `write-slides`
+## 1. Workflow: iterate on a checkboxed `outline.md` with the user
 
-Read and follow the `write-slides` skill (`skills/write-slides/SKILL.md` in your
-installed skills catalog) for the end-to-end presentation workflow:
+Follow the `write-slides` skill (load via the `Skill` tool with `skill: "write-slides"`,
+or read `write-slides/SKILL.md` from the installed skills catalog) for context loading,
+source fidelity, and visual review — **with the file-based outline & slide-locking
+workflow below replacing chat-only outline discussion**.
 
-1. **Load source context** (manuscript, brainstorm log, KB figures/references, or a
-   source PPTX/deck to convert).
-2. **Propose and agree on an outline** — topic, audience, talk duration, main claim,
-   and a slide-by-slide plan with one claim-stating title and a layout/figure choice
-   per slide. Wait for outline approval unless the user already provided one.
-3. **Initialize, compose, compile, and visually review** every rendered PDF page
-   (including `#pause` subslides), applying the HKUST theme setup and layout rules
-   below wherever `write-slides` uses `setup(theme: ...)` or `theme: "brand"`.
+All slide plans live at **`slides/<talk-name>/outline.md`** inside the active project
+(both inside `HKUST_ROOT` and in external research repos, so multiple talks never
+collide) so the user can edit bullets and lock finished slides directly in an editor.
 
-If `write-slides` is not installed in the current environment, still follow the same
-outline → compose → compile → visual-review loop directly.
+### Checkbox locking rule (strict — applies across `1a`–`1d`)
+
+Every slide in `outline.md` starts with a Markdown task checkbox:
+- `- [ ]` — **unlocked**: open for the agent to draft, revise, or re-compose.
+- `- [x]` — **locked / finalized**: the agent **MUST NOT edit** this slide in
+  `outline.md` **or** its corresponding slide block in `main.typ` unless the user
+  unchecks it back to `- [ ]` or explicitly instructs you to change that locked slide.
+- **Only the user checks or unchecks boxes.** Always write new slides as `- [ ]` and
+  never toggle any existing `[ ]`/`[x]` state on the user's behalf.
+
+### 1a. Draft `outline.md` and STOP (hard approval gate)
+
+1. Load the source context (manuscript, plotting scripts, brainstorm log, KB
+   figures/references, or a source PPTX to convert) and clarify topic, audience,
+   duration, and main claim.
+2. Create the talk directory (`mkdir -p slides/<talk-name>`) and write a draft
+   `outline.md` with `- [ ]` checkboxes using the template below. Do **not** write
+   `main.typ` yet.
+3. Reply briefly in chat with a short summary (deck length, section arc, any open
+   questions) and the path to `slides/<talk-name>/outline.md`, reminding the user they
+   can edit bullets directly, check `[x]` on any slide they want locked, and say
+   **"build it"** when ready.
+4. **End your turn and wait.** NEVER write or edit `main.typ` (or build slides) in the
+   same turn you propose an outline — even in auto-permission mode — unless the user
+   explicitly asked to skip outline review ("just build directly, no outline review").
+
+`outline.md` template (clean checkboxed bullets; adapt headings to the talk):
+
+```markdown
+# Outline — <Talk Title>
+
+- Audience / venue / duration: ...
+- Main claim: ...
+- Language / fonts: e.g. English (default) or Simplified Chinese (PingFang SC / Noto Sans SC)
+
+## Slides
+
+- [ ] Cover (`title-slide`)
+  - Title: ... / Author: ... / Venue: ... / Date: ...
+  - Logo: deck.amat-logo (or custom image / none)
+- [ ] Contents (`outline_cards`, no section break before it)
+  - Items: Section 1, Section 2, Section 3, Section 4
+- [ ] Section: Background (`= Section`)
+- [ ] <One-line claim title> (`visual_a`)
+  - Bullets: Key point — short explanation; ...
+  - Takeaway: ...
+  - Figure: adapt `path/to/plot_fig1.py` -> `figures/fig1.svg` (or `cetz:` schematic / `TBD` placeholder)
+  - Footer citation (optional): ...
+- [ ] <One-line claim title> (`visual_e` with `#pause`)
+  - Panel A: ... / Panel B: ...
+  - Figure: `TBD` placeholder (until data is finalized)
+- [ ] Summary & Thank You (`closing-slide`)
+  - Takeaways: ... / Contact: ...
+```
+
+### 1b. Outline revision loop
+
+Whenever the user replies with feedback or says they edited `outline.md`:
+1. **Re-read `slides/<talk-name>/outline.md` from disk** (never rely on earlier chat memory).
+2. Treat `outline.md` as the source of truth: preserve all user edits, bullet shorthand,
+   and every `- [x]` locked slide verbatim.
+3. Apply requested revisions only to `- [ ]` slides (or add new `- [ ]` slides), briefly
+   summarize what changed, and **stop and wait again** until the user explicitly approves
+   (e.g. "build it", "go ahead", "outline is ready").
+
+### 1c. Prepare figures and compose after approval
+
+Once approved:
+1. **Re-read `slides/<talk-name>/outline.md` fresh from disk** immediately before
+   touching figures or `main.typ`.
+2. **Prepare figures** into `slides/<talk-name>/figures/` (see §4 for details):
+   - **Existing plotting scripts** (e.g., manuscript plots): copy/adapt the script into
+     `slides/<talk-name>/figures/` to apply the HKUST color palette and slide styling
+     (`$HKUST_ROOT/scripts/matplotlib_theme.py`) and export crisp 300-DPI SVGs, without
+     modifying the manuscript's original scripts or figures.
+   - **Illustrations / schematics / diagrams**: prefer **CeTZ** (`@preview/cetz:0.5.2` +
+     `cetz-gadgets(pal)`) directly in Typst (or in `slides/<talk-name>/figures/*.typ`)
+     using `deck.palette` tokens.
+   - **Unsettled / TBD plots**: leave clean built-in placeholders (omit `fig:` or use
+     `visual_slot("TBD: ...")`) so the deck builds cleanly while figures are still in progress.
+3. Follow §2 and §3 below to create `slides/<talk-name>/main.typ` (leaving `outline.md`
+   intact) and compose slides matching the approved plan: slide order, claim titles,
+   layout functions, bullets, figures, `#pause` steps, and footer citations. Label each
+   slide block in `main.typ` with a brief comment matching `outline.md` so locked slides
+   can be identified unambiguously later.
+4. If compilation/visual review forces you to split, merge, or adjust an **unlocked**
+   slide's layout, sync `outline.md` to match (keeping its `- [ ]` unchecked) and note
+   the deviation when reporting.
+
+### 1d. Updating an existing deck (post-build iteration)
+
+When asked to revise an existing talk in `slides/<talk-name>/`:
+1. **Re-read both `slides/<talk-name>/outline.md` and `slides/<talk-name>/main.typ`**
+   from disk.
+2. **Respect every `- [x]` lock**: leave locked slides untouched in both `outline.md`
+   and `main.typ` (do not reword, re-layout, or reformat locked slide blocks).
+3. For structural changes (adding, reordering, or re-scoping unlocked slides), update
+   `outline.md` first and pause for approval if the changes are major; for targeted edits
+   on `- [ ]` slides, update `main.typ` (and sync `outline.md`), recompile, and visually
+   verify every changed page.
 
 ## 2. Locate the HKUST theme (`HKUST_ROOT`) and initialize the talk
 
@@ -38,16 +133,11 @@ Locate the theme source directory (`hkust-typst/lib.typ`):
 3. Verify `hkust-typst/lib.typ` exists before composing; if missing, ask the user for
    the path to their `hkust-inspired-academic-pptx` clone.
 
-Never overwrite `slides/hkust-showcase/`. Initialize a fresh talk directory using the
-latest published `@preview/sci-brain-slides`:
-
-```sh
-mkdir -p slides
-typst init @preview/sci-brain-slides slides/<talk-name>
-```
-
-Keep line 1 of `slides/<talk-name>/main.typ` exactly as `typst init` wrote it (e.g.
-`#import "@preview/sci-brain-slides:0.2.0": *`).
+Never overwrite `slides/hkust-showcase/` or `slides/hkust-showcase-zh/`. When creating
+`slides/<talk-name>/main.typ` after outline approval, write it directly from the §3
+boilerplate matching the exact `@preview/sci-brain-slides:<version>` imported in
+`hkust-typst/lib.typ` (currently `0.2.0`) so `main.typ` and `hkust-typst/lib.typ` stay
+version-aligned and `outline.md` is preserved untouched.
 
 **Importing `hkust-typst/lib.typ`:**
 - **Inside `HKUST_ROOT`**: import directly via
@@ -60,10 +150,11 @@ Keep line 1 of `slides/<talk-name>/main.typ` exactly as `typst init` wrote it (e
 
 ## 3. Deck boilerplate (`setup-hkust`)
 
-Replace `setup(theme: ...)` in `slides/<talk-name>/main.typ` with `setup-hkust(...)`:
+Use this boilerplate in `slides/<talk-name>/main.typ` (matching the `@preview/sci-brain-slides`
+version in `hkust-typst/lib.typ`):
 
 ```typst
-#import "@preview/sci-brain-slides:0.2.0": * // keep exact line 1 from typst init
+#import "@preview/sci-brain-slides:0.2.0": *
 #import "../../hkust-typst/lib.typ": setup-hkust // or "../hkust-typst/lib.typ" in external repos
 
 #let deck = setup-hkust(
@@ -79,11 +170,15 @@ Replace `setup(theme: ...)` in `slides/<talk-name>/main.typ` with `setup-hkust(.
 #let pal = deck.palette
 #let (
   outline_cards, visual_a, visual_b, visual_c, visual_d, visual_e,
-  three_highlights, quad_grid, process_steps, bottom_bar,
+  three_highlights, quad_grid, process_steps, bottom_bar, visual_slot,
   spread, twocol, threecol, hero, cards,
 ) = deck.layouts
-#let (figbox, callout, data_table, hl, rail_pull, stat_row, stacked_bar) = deck.gadgets
-#let cite-footer = deck.cite-footer
+#let (figbox, callout, data_table, hl, rail_pull, stat_row, stacked_bar, fit_height) = deck.gadgets
+// Bind HKUST slide helpers locally so `#title-slide(...)` and `#focus-slide[...]`
+// shadow sci-brain's defaults cleanly and avoid Typst 0.15 dict-call syntax:
+#let (title-slide, focus-slide, closing-slide, hkust-slide, cite-footer) = (
+  deck.title-slide, deck.focus-slide, deck.closing-slide, deck.slide, deck.cite-footer,
+)
 
 #show: deck.theme.with(config-info(
   title: [Talk Title],
@@ -94,13 +189,13 @@ Replace `setup(theme: ...)` in `slides/<talk-name>/main.typ` with `setup-hkust(.
 
 // Uncluttered cover slide (`visual: none` by default; `deck.amat-logo` embeds the
 // HKUST(GZ) Advanced Materials Thrust reversed logo at top-left; pass `logo: none` to omit).
-#(deck.title-slide)(
+#title-slide(
   logo: deck.amat-logo,
   kicker: [INVITED SEMINAR],
 )
 
 // Contents slide without a redundant preceding section break:
-#(deck.slide)(title: [Contents], kicker: [OVERVIEW])[
+#hkust-slide(title: [Contents], kicker: [OVERVIEW])[
   #outline_cards(items: (
     ("Background & Motivation", "Context, central question, and objectives"),
     ("Method", "Core architecture and theoretical insight"),
@@ -126,7 +221,7 @@ while keeping every `sci-brain-slides` layout and gadget API intact.
   strings (`"*38%*"` and `` "`#pause`" `` print literal characters inside strings).
 - Escape `@` in email addresses as `\@`.
 
-## 4. Slide structure and layout selection
+## 4. Slide structure, layouts, figures, and CeTZ illustrations
 
 - `= Section Title` creates a full-bleed navy section divider with automatic gold
   numbering (`01`, `02`, …). Place an optional one-line transition sentence right
@@ -135,15 +230,18 @@ while keeping every `sci-brain-slides` layout and gadget API intact.
   mono kicker. Keep titles **one line** (≤ ~60 Latin chars or ≤ ~20 Chinese chars)
   and state the slide's claim rather than a generic topic label.
 - Add `#cite-footer[Author et al., Venue Year.]` at the top of a `==` slide for a
-  quiet right-aligned italic footer citation (automatically resets on the next slide).
-- Use `#(deck.slide)(title: [...], kicker: [...], citation: [...])[ ... ]` when a slide
-  needs a custom kicker (e.g., `OVERVIEW` on Contents before the first `= Section`).
+  quiet right-aligned footer citation (automatically resets on the next slide). If a
+  talk also includes a full bibliography slide from `$KB/references.bib` (as in
+  `write-slides`), wrap `#bibliography(...)` in `text(size: sizes.caption)[...]`.
+- Use `#hkust-slide(title: [...], kicker: [...], citation: [...])[ ... ]` (or
+  `#(deck.slide)(...)`) when a slide needs a custom kicker (e.g., `OVERVIEW` on
+  Contents before the first `= Section`).
 
 Choose the layout that best fits each slide's visual structure (all support `#pause`):
 
 | Slide purpose | Layout / call | Ideal figure ratio & key arguments |
 |---|---|---|
-| Cover | `#(deck.title-slide)(...)` | `visual: none` (default uncluttered cover, or `image(...)`), `logo:`, `logo-align: top + left`, `logo-box:`, `kicker:`, `extra:` |
+| Cover | `#title-slide(...)` | `visual: none` (default uncluttered cover, or `image(...)`), `logo:`, `logo-align: top + left`, `logo-box:`, `kicker:`, `extra:` |
 | Contents / Roadmap | `#outline_cards(...)` | `items: ((title, sub[, color]), ...)` or omit for `auto` from `=` headings |
 | Points + takeaway + figure | `#visual_a(...)` | Right fig `~1.3:1`; `bullets: ((lead, body), ...)`, `takeaway:`, `fig:`, `caption:` |
 | Hero plot + 2 callouts + bar | `#visual_b(...)` | Wide plot `~2:1`; `fig:`, `observation:`, `insight:`, `bottom:` |
@@ -155,16 +253,31 @@ Choose the layout that best fits each slide's visual structure (all support `#pa
 | Multi-step workflow / timeline | `#process_steps((...))` | `((title, body), ...)` (N steps with horizontal connector rail), `note:` |
 | Exact reference numbers | `#data_table(...)` | Classic HKUST three-line booktabs table; `highlight: (row_idx,)`, `highlight-col:` |
 | Mixed / custom compositions | `spread`, `twocol`, `threecol`, `callout`, `rail_pull`, `stat_row`, `stacked_bar`, `theorem`, `proof_box` | Native `sci-brain-slides` components — all inherit HKUST tokens; `callout` uses HKUST zero-miter styling |
-| Summary + Thank You closing | `#(deck.closing-slide)(...)` | `takeaways: ((title, body), ...)`, `contact:`, `thanks-title:` |
-| Final statement / quote | `#(deck.focus-slide)(kicker: [...])[...]` | Full-bleed navy statement with gold vertical bar |
+| Summary + Thank You closing | `#closing-slide(...)` | `takeaways: ((title, body), ...)`, `contact:`, `thanks-title:` |
+| Final statement / quote | `#focus-slide(kicker: [...])[...]` | Full-bleed navy statement with gold vertical bar |
 
-**Figure sizing best practice:** Inside `visual_a`–`visual_e`, pass
-`image("figures/name.svg", width: 100%, height: 100%, fit: "contain")` so figures
-automatically scale cleanly inside their exact frame with zero clipping or distortion.
-
-**Matching Matplotlib figures:** When generating new plots in Python, import
-`PALETTE` and `apply_theme()` from `$HKUST_ROOT/scripts/matplotlib_theme.py` and save
-as **SVG** (`dpi=300`) so lines, math, and labels stay crisp and color-matched.
+**Figures, plotting scripts, CeTZ diagrams, and placeholders:**
+- **Adapting existing manuscript plotting scripts:** Never overwrite the manuscript's
+  original scripts or paper figures. Copy the script into `slides/<talk-name>/figures/`
+  (or import its data loader), apply `$HKUST_ROOT/scripts/matplotlib_theme.py`
+  (`apply_theme()` and `PALETTE`: navy `#003366`, teal `#2C6E7F`, coral `#C2593F`,
+  sage `#2F7D5B`, indigo `#4E5D94`, clean despined white axes, slide-legible font sizes),
+  match the layout's ideal aspect ratio above, and export as **SVG** (`dpi=300`).
+- **SVG sizing inside layouts:** Inside `visual_a`–`visual_e`, pass
+  `image("figures/name.svg", width: 100%, height: 100%, fit: "contain")` so figures
+  automatically fill their exact frame cleanly with zero clipping or distortion.
+- **Illustrations and schematics with CeTZ:** Prefer **CeTZ** for conceptual diagrams,
+  architectures, mechanisms, and block schematics rather than static raster drawings:
+  ```typst
+  #import "@preview/cetz:0.5.2": canvas, draw
+  #let (tensor, automaton-state, edge, flowbox) = cetz-gadgets(pal)
+  // Wrap fixed-coordinate canvases in `fit_height(280pt, canvas(...))` to fit a frame cleanly.
+  ```
+  Use `pal.teal`, `pal.coral`, `pal.sage`, `pal.indigo`, `pal.navy`, `pal.ink`, and
+  `pal.hairline` inside CeTZ `draw` calls so illustrations match plots and cards.
+- **Placeholders for unsettled plots:** When a plot is not settled yet, omit `fig:`
+  (uses the built-in matte placeholder) or pass `fig: visual_slot("TBD: <what goes here>")`
+  so the deck compiles cleanly while data/figures are still evolving.
 
 For full parameter signatures and low-level helpers (`panel`, `figure_frame`,
 `label_card`, `hkust_bullets`, `bottom_bar`), consult `$HKUST_ROOT/hkust-typst/README.md`
@@ -219,9 +332,10 @@ bug to fix (tighten prose, reduce `fig-height:`/`panel-height:`, or split the sl
 2. Inspect **every rendered page** (including all `#pause` subslides) visually via
    PDF/PNG rendering:
    - Every `==` slide title fits cleanly on one line with balanced air above and below.
-   - Figures are crisp, legible, unclipped, and aligned with companion cards.
+   - Figures and CeTZ illustrations are crisp, legible, unclipped, and aligned with companion cards.
    - No literal markdown/backtick artifacts (`*bold*`, `` `#pause` ``) from string arguments.
    - Closing navy panel contact/acknowledgments have clean bottom margin (no clipping).
 3. Run `how-to-review-figure` on figure-heavy slides if available.
-4. Report the `.typ` and `.pdf` paths, resolved `@preview/sci-brain-slides:<version>`,
-   exact compile command, and any unverified steps.
+4. Report the `.typ`, `outline.md`, and `.pdf` paths, resolved
+   `@preview/sci-brain-slides:<version>`, exact compile command, and any unverified steps
+   (or remaining `TBD` placeholders).

@@ -79,7 +79,7 @@
         label-size,
         if dark { pal.cover_slot_text } else { pal.faint },
         label,
-        weight: "normal",
+        weight: "regular",
         style: if is-zh { "normal" } else { "italic" },
       )),
     )
