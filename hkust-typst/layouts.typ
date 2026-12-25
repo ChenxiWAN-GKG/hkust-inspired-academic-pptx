@@ -1,132 +1,376 @@
 // HKUST body layouts (Slides 2, 4–12 of the PPTX template) built as pure-Typst
 // code-mode compositions bound to the active palette, type scale, and mono font.
-// These compose inside a `== Heading` slide alongside sci-brain layouts.
+// Canvas body area is 870pt x 388pt (matching PPTX 12.09in x 5.39in 1:1).
 
 #let make-hkust-layouts(pal, sizes, mono-font) = {
-  let mono(size, fill, body, weight: "bold", style: "normal") = {
-    text(font: mono-font, size: size, fill: fill, weight: weight, style: style)[#body]
+  let mono(size, fill, body, weight: "bold", style: "normal", tracking: 0pt) = {
+    text(font: mono-font, size: size, fill: fill, weight: weight, style: style, tracking: tracking)[#body]
   }
 
-  // Square-cornered white card with optional colored top or left strip drawn
-  // via native stroke so bars always match the card's exact dimensions.
-  let panel(body, fill: pal.paper_bg, line-color: pal.hairline, top-bar: none, left-bar: none, inset: 12pt) = {
-    let side-stroke = if top-bar != none {
-      (top: top-bar.at(0) + top-bar.at(1), rest: 0.8pt + line-color)
+  // Zero-miter square-cornered card with optional flush top or left accent strip.
+  // Avoids Typst's trapezoidal stroke miter when thick accent edges meet hairlines.
+  let panel(
+    body,
+    fill: pal.paper_bg,
+    line-color: pal.hairline,
+    top-bar: none,
+    left-bar: none,
+    height: auto,
+    inset: 16pt,
+  ) = {
+    if top-bar != none {
+      let bar-h = top-bar.at(0)
+      let bar-c = top-bar.at(1)
+      block(
+        width: 100%,
+        height: height,
+        fill: fill,
+        stroke: (top: none, left: 0.85pt + line-color, right: 0.85pt + line-color, bottom: 0.85pt + line-color),
+        inset: 0pt,
+        clip: true,
+        grid(
+          columns: (1fr,),
+          rows: if height == auto { (bar-h, auto) } else { (bar-h, 1fr) },
+          grid.cell(fill: bar-c)[],
+          block(width: 100%, height: if height == auto { auto } else { 100% }, inset: inset, body),
+        ),
+      )
     } else if left-bar != none {
-      (left: left-bar.at(0) + left-bar.at(1), rest: 0.8pt + line-color)
+      let bar-w = left-bar.at(0)
+      let bar-c = left-bar.at(1)
+      block(
+        width: 100%,
+        height: height,
+        fill: fill,
+        stroke: (left: none, top: 0.85pt + line-color, right: 0.85pt + line-color, bottom: 0.85pt + line-color),
+        inset: 0pt,
+        clip: true,
+        grid(
+          columns: (bar-w, 1fr),
+          rows: if height == auto { (auto,) } else { (1fr,) },
+          align: (top, top),
+          grid.cell(fill: bar-c)[],
+          block(width: 100%, height: if height == auto { auto } else { 100% }, inset: inset, body),
+        ),
+      )
     } else {
-      0.8pt + line-color
+      block(
+        width: 100%,
+        height: height,
+        fill: fill,
+        stroke: 0.85pt + line-color,
+        inset: inset,
+        body,
+      )
     }
-    block(width: 100%, fill: fill, stroke: side-stroke, inset: inset, body)
   }
 
   // Figure placeholder (pass `image(...)` content for real figures).
-  let visual-slot(label, height: 160pt, dark: false, label-size: sizes.caption * 0.9) = {
+  let visual-slot(label, height: 100%, dark: false, label-size: sizes.chrome * 0.95) = {
     block(
-      width: 100%, height: height,
+      width: 100%,
+      height: height,
       fill: if dark { pal.cover_slot } else { pal.matte },
       stroke: if dark { (paint: pal.cover_slot_border, thickness: 0.9pt, dash: "dashed") } else { none },
-      inset: 12pt,
-      align(center + horizon, mono(label-size, if dark { pal.cover_slot_text } else { pal.faint },
-        label, weight: "normal", style: "italic")),
+      inset: 14pt,
+      align(center + horizon, mono(
+        label-size,
+        if dark { pal.cover_slot_text } else { pal.faint },
+        label,
+        weight: "normal",
+        style: "italic",
+      )),
     )
   }
 
-  // Figure frame whose OUTER height equals `height` exactly (including padding).
-  let figure-frame(fig, caption: none, height: 280pt, inset: 10pt) = {
-    let inner-h = if caption != none { height - 2 * inset - 24pt } else { height - 2 * inset }
-    block(width: 100%, height: height, fill: pal.paper_bg, stroke: 0.8pt + pal.hairline, inset: inset)[
-      #block(width: 100%, height: inner-h)[#align(center + horizon, fig)]
-      #if caption != none [
-        #v(4pt)
-        #text(size: sizes.caption * 0.85, fill: pal.text_soft)[#caption]
-      ]
-    ]
+  // Figure frame whose outer height equals `height` exactly; caption row auto-sizes.
+  let figure-frame(fig, caption: none, height: 384pt, inset: 14pt) = {
+    block(
+      width: 100%,
+      height: height,
+      fill: pal.paper_bg,
+      stroke: 0.85pt + pal.hairline,
+      inset: inset,
+      if caption == none {
+        align(center + horizon, fig)
+      } else {
+        grid(
+          columns: (1fr,),
+          rows: (1fr, auto),
+          row-gutter: 8pt,
+          align(center + horizon, fig),
+          text(size: sizes.chrome * 0.92, fill: pal.text_soft)[#caption],
+        )
+      },
+    )
   }
 
-  // Bullet list matching PPTX: colored square marker + bold ink lead + muted body.
+  // Bullet list matching PPTX: crisp square marker + bold ink lead + muted body.
   // Accepts an array of `(lead, body)` pairs, plain items, or arbitrary content.
-  let hkust-bullets(items, size: sizes.caption * 1.05, accent: pal.teal, gap: 8pt) = {
+  let hkust-bullets(items, size: sizes.caption * 0.96, accent: pal.teal, gap: 11pt) = {
     if type(items) == array {
-      let rows = items.map(it => {
+      let n = items.len()
+      let rows = items.enumerate().map(((i, it)) => {
         let body-content = if type(it) == array {
           [#text(weight: "bold", fill: pal.ink)[#it.at(0)] #text(fill: pal.text_soft)[#it.at(1)]]
         } else {
           text(fill: pal.text)[#it]
         }
-        block(width: 100%, inset: (bottom: gap))[
-          #grid(columns: (auto, 1fr), column-gutter: 7pt, align: top,
-            block(inset: (top: size * 0.26), rect(width: size * 0.34, height: size * 0.34, fill: accent)),
-            block(width: 100%, text(size: size, body-content)))
+        block(width: 100%, inset: (bottom: if i < n - 1 { gap } else { 0pt }))[
+          #grid(
+            columns: (auto, 1fr),
+            column-gutter: 8pt,
+            align: top,
+            block(inset: (top: size * 0.30), rect(width: size * 0.30, height: size * 0.30, fill: accent)),
+            block(width: 100%, {
+              set par(leading: 0.68em)
+              text(size: size, body-content)
+            }),
+          )
         ]
       })
       stack(dir: ttb, ..rows)
     } else {
-      block(text(size: size, fill: pal.text)[#items])
+      block({
+        set par(leading: 0.68em)
+        text(size: size, fill: pal.text)[#items]
+      })
     }
   }
 
-  // Label + body callout card used across Layouts B and C.
-  let label-card(label, body, accent: pal.teal, pale: false, size: sizes.caption * 1.05, height: auto, left-bar: true) = {
+  // Label + body callout card used across Layouts A, B, and C.
+  // Default `left-bar: auto` uses a crisp left bar on white cards and a clean
+  // 4-sided colored border (no thick left bar) on pale cards, matching the PPTX.
+  let label-card(
+    label,
+    body,
+    accent: pal.teal,
+    pale: false,
+    size: sizes.caption * 0.92,
+    height: auto,
+    left-bar: auto,
+  ) = {
+    let use-bar = if left-bar == auto { not pale } else { left-bar }
     let bg = if pale {
-      if accent == pal.coral { pal.coral_pale } else { pal.teal_pale }
-    } else { pal.paper_bg }
-    block(
-      width: 100%, height: height, fill: bg,
-      stroke: if left-bar {
-        (left: 5pt + accent, rest: (if pale { 0.8pt + accent } else { 0.8pt + pal.hairline }))
-      } else {
-        0.8pt + (if pale { accent } else { pal.hairline })
+      if accent == pal.coral { pal.coral_pale }
+      else if accent == pal.sage { pal.at("sage_pale", default: pal.teal_pale) }
+      else if accent == pal.indigo { pal.at("indigo_pale", default: pal.teal_pale) }
+      else if accent == pal.navy { pal.at("navy_pale", default: pal.teal_pale) }
+      else { pal.teal_pale }
+    } else {
+      pal.paper_bg
+    }
+    let inner = stack(
+      dir: ttb,
+      spacing: 9pt,
+      mono(sizes.chrome * 0.80, accent, label, tracking: 0.05em),
+      {
+        set par(leading: 0.72em)
+        text(size: size, fill: if pale { pal.ink } else { pal.text_soft })[#body]
       },
-      inset: (x: 12pt, y: 9pt),
-      stack(dir: ttb, spacing: 7pt,
-        mono(sizes.caption * 0.72, accent, label),
-        text(size: size, fill: if pale { pal.ink } else { pal.text_soft })[#body],
-      ),
+    )
+    if use-bar {
+      panel(
+        inner,
+        fill: bg,
+        line-color: if pale { accent } else { pal.hairline },
+        left-bar: (5pt, accent),
+        height: height,
+        inset: (x: 16pt, y: 14pt),
+      )
+    } else {
+      block(
+        width: 100%,
+        height: height,
+        fill: bg,
+        stroke: 0.9pt + (if pale { accent } else { pal.hairline }),
+        inset: (x: 16pt, y: 13pt),
+        inner,
+      )
+    }
+  }
+
+  let bottom-bar(body, accent: pal.teal, fill: pal.paper_bg, height: 58pt, size: sizes.caption * 0.95) = {
+    block(
+      width: 100%,
+      height: height,
+      fill: fill,
+      stroke: 0.95pt + accent,
+      inset: (x: 18pt, y: 8pt),
+      align(left + horizon, {
+        set par(leading: 0.66em)
+        text(size: size, fill: pal.ink)[#body]
+      }),
     )
   }
 
-  let bottom-bar(body, accent: pal.teal, fill: pal.paper_bg, height: 48pt, size: sizes.caption * 1.08) = {
-    block(width: 100%, height: height, fill: fill, stroke: 0.9pt + accent, inset: (x: 14pt, y: 6pt))[
-      #align(left + horizon, text(size: size, fill: pal.ink)[#body])
-    ]
+  // Slide 12 — Classic academic three-line booktabs table (matches PPTX slide 12
+  // and keeps 100% API compatibility with sci-brain-slides `data_table`).
+  let hkust-data-table(
+    ..rows,
+    highlight: (),
+    highlight-col: none,
+    columns: auto,
+    align: auto,
+    size: sizes.caption * 0.96,
+  ) = {
+    let all = rows.pos()
+    assert(all.len() > 0 and all.first().len() > 0, message: "data_table requires a nonempty header row")
+    let head = all.first()
+    let body = all.slice(1)
+    let ncols = head.len()
+    assert(all.all(r => r.len() == ncols), message: "data_table rows must have the same number of cells")
+    assert(
+      highlight-col == none or (type(highlight-col) == int and highlight-col >= 0 and highlight-col < ncols),
+      message: "data_table highlight-col must be a valid zero-based column index",
+    )
+    let col-spec = if columns != auto {
+      columns
+    } else if ncols == 1 {
+      (1fr,)
+    } else {
+      (1.25fr,) + (1fr,) * (ncols - 1)
+    }
+    let align-spec = if align != auto {
+      align
+    } else if ncols == 1 {
+      (left + horizon,)
+    } else {
+      (left + horizon,) + (center + horizon,) * (ncols - 2) + (left + horizon,)
+    }
+    let nrows = body.len()
+    table(
+      columns: col-spec,
+      align: align-spec,
+      inset: (x: 12pt, y: 12pt),
+      stroke: (x, y) => (
+        top: if y == 0 { 1.5pt + pal.ink } else { none },
+        bottom: if y == 0 { 0.9pt + pal.ink }
+          else if y == nrows { 1.4pt + pal.ink }
+          else { 0.65pt + pal.hairline },
+        left: none,
+        right: none,
+      ),
+      fill: (x, y) => {
+        if y == 0 { pal.paper }
+        else if (y - 1) in highlight { pal.teal_pale }
+        else if highlight-col != none and x == highlight-col { pal.teal_pale }
+        else if calc.rem(y - 1, 2) == 0 { pal.paper_bg }
+        else { pal.paper }
+      },
+      table.header(..head.map(h => mono(sizes.chrome * 0.82, pal.muted, upper(h), tracking: 0.05em))),
+      ..body.enumerate().map(((i, r)) => {
+        let emph = i in highlight
+        r.enumerate().map(((j, c)) => {
+          let col-emph = highlight-col != none and j == highlight-col
+          let is-strong = j == 0 or emph or col-emph
+          text(
+            size: size,
+            weight: if is-strong { "bold" } else { "regular" },
+            fill: if is-strong { pal.teal } else { pal.muted },
+            number-width: "tabular",
+          )[#c]
+        })
+      }).flatten(),
+    )
+  }
+
+  // HKUST-harmonized callout keeping 100% sci-brain `callout(...)` API compatibility.
+  let hkust-callout(
+    label,
+    body,
+    kind: "info",
+    color: none,
+    compact: false,
+    size: sizes.caption * 1.05,
+    height: auto,
+  ) = {
+    let kind-map = (
+      info: (pal.teal, pal.teal_pale),
+      primary: (pal.navy, pal.at("navy_pale", default: pal.teal_pale)),
+      secondary: (pal.indigo, pal.at("indigo_pale", default: pal.teal_pale)),
+      success: (pal.sage, pal.at("sage_pale", default: pal.teal_pale)),
+      warning: (pal.coral, pal.coral_pale),
+      danger: (pal.coral.darken(15%), pal.coral_pale),
+      accent: (pal.teal_deep, pal.teal_pale),
+    )
+    let pair = kind-map.at(kind, default: (pal.teal, pal.teal_pale))
+    let c = if color != none { color } else { pair.at(0) }
+    let bg = if color != none { pal.paper_bg } else { pair.at(1) }
+    panel(
+      stack(
+        dir: ttb,
+        spacing: if compact { 5pt } else { 7pt },
+        mono(sizes.chrome * 0.82, c, upper(label), tracking: 0.05em),
+        {
+          set par(leading: if compact { 0.56em } else { 0.68em })
+          text(size: size, fill: pal.ink)[#body]
+        },
+      ),
+      fill: bg,
+      line-color: pal.hairline,
+      left-bar: (4.5pt, c),
+      height: height,
+      inset: if compact { (x: 14pt, y: 10pt) } else { (x: 16pt, y: 13pt) },
+    )
   }
 
   return (
     // Slide 2: Contents (explicit items or auto from level-1 headings).
-    "outline_cards": (items: auto, accent-cycle: none, size: sizes.normal * 0.92, row-height: 70pt) => {
+    "outline_cards": (items: auto, accent-cycle: none, size: sizes.normal * 0.88, row-height: auto) => {
       let cycle = if accent-cycle != none { accent-cycle } else { (pal.teal, pal.indigo, pal.coral, pal.sage) }
-      let render-row(i, title-body, sub, c) = {
-        panel(
-          grid(
-            columns: (auto, 1fr), column-gutter: 16pt, align: horizon,
-            mono(sizes.large * 0.85, c, numbering("01", i + 1)),
-            stack(dir: ttb, spacing: 3pt,
-              text(size: size, weight: "bold", fill: pal.ink)[#title-body],
-              ..if sub != none and sub != "" {
-                (text(size: sizes.caption * 0.85, fill: pal.text_soft)[#sub],)
-              } else { () },
-            ),
-          ),
-          left-bar: (5pt, c), inset: (x: 16pt, y: 8pt),
-        )
+      let render-list(entries) = {
+        let n = calc.max(entries.len(), 1)
+        let gap = if n <= 4 { 17pt } else { 11pt }
+        let rh = if row-height != auto {
+          row-height
+        } else {
+          calc.min(78pt, (364pt - (n - 1) * gap) / n)
+        }
+        v(8pt)
+        stack(dir: ttb, spacing: gap, ..entries.enumerate().map(((i, e)) => {
+          let c = e.at(2)
+          panel(
+            align(left + horizon, grid(
+              columns: (56pt, 1fr),
+              column-gutter: 12pt,
+              align: horizon,
+              mono(sizes.large * 1.0, c, numbering("01", i + 1)),
+              stack(
+                dir: ttb,
+                spacing: 5pt,
+                text(size: size, weight: "bold", fill: pal.ink)[#e.at(0)],
+                ..if e.at(1) != none and e.at(1) != "" {
+                  (text(size: sizes.caption * 0.93, fill: pal.text_soft)[#e.at(1)],)
+                } else { () },
+              ),
+            )),
+            left-bar: (5pt, c),
+            height: rh,
+            inset: (x: 20pt, y: 10pt),
+          )
+        }))
       }
       if items == auto {
         context {
           let secs = query(heading.where(level: 1)).filter(h => h.outlined)
-          stack(dir: ttb, spacing: 11pt, ..secs.enumerate().map(((i, h)) => {
-            render-row(i, h.body, none, cycle.at(calc.rem(i, cycle.len())))
-          }))
+          let entries = secs.enumerate().map(((i, h)) => (
+            h.body, none, cycle.at(calc.rem(i, cycle.len()))
+          ))
+          render-list(entries)
         }
       } else {
-        stack(dir: ttb, spacing: 11pt, ..items.enumerate().map(((i, item)) => {
-          render-row(i, item.at(0), item.at(1, default: none),
-            if item.len() >= 3 { item.at(2) } else { cycle.at(calc.rem(i, cycle.len())) })
-        }))
+        let entries = items.enumerate().map(((i, item)) => (
+          item.at(0),
+          item.at(1, default: none),
+          if item.len() >= 3 { item.at(2) } else { cycle.at(calc.rem(i, cycle.len())) },
+        ))
+        render-list(entries)
       }
     },
 
     // Slide 4 — Visual Layout A: left text card + takeaway callout, right figure.
+    // Left column aligns bottom-to-bottom with right figure frame (`fig-height`).
     "visual_a": (
       points-title: [Main Points],
       bullets: (),
@@ -134,31 +378,52 @@
       takeaway-label: [KEY TAKEAWAY],
       fig: none,
       caption: none,
-      ratio: (42fr, 58fr),
+      ratio: (41.5fr, 58.5fr),
       accent: pal.teal,
-      size: sizes.caption * 1.02,
-      fig-height: 312pt,
-    ) => grid(
-      columns: ratio, column-gutter: 22pt, align: top,
-      stack(dir: ttb, spacing: 11pt,
-        panel(
-          stack(dir: ttb, spacing: 8pt,
-            text(size: size * 1.12, weight: "bold", fill: pal.ink)[#points-title],
-            hkust-bullets(bullets, size: size, accent: accent, gap: 9pt),
+      size: sizes.caption * 0.96,
+      fig-height: 384pt,
+      takeaway-height: 86pt,
+    ) => {
+      let gap = 16pt
+      let main-h = if takeaway != none { fig-height - takeaway-height - gap } else { fig-height }
+      grid(
+        columns: ratio,
+        column-gutter: 20pt,
+        align: top,
+        stack(
+          dir: ttb,
+          spacing: gap,
+          panel(
+            stack(
+              dir: ttb,
+              spacing: 14pt,
+              text(size: sizes.normal * 0.83, weight: "bold", fill: pal.ink)[#points-title],
+              hkust-bullets(bullets, size: size, accent: accent, gap: 13pt),
+            ),
+            top-bar: (4.5pt, accent),
+            height: main-h,
+            inset: (x: 18pt, y: 16pt),
           ),
-          top-bar: (5pt, accent), inset: 12pt,
+          ..if takeaway != none {
+            (label-card(
+              takeaway-label,
+              takeaway,
+              accent: accent,
+              pale: true,
+              left-bar: false,
+              size: size * 0.94,
+              height: takeaway-height,
+            ),)
+          } else { () },
         ),
-        ..if takeaway != none {
-          (block(width: 100%, fill: pal.teal_pale, stroke: 0.8pt + accent, inset: (x: 12pt, y: 9pt),
-            stack(dir: ttb, spacing: 6pt,
-              mono(sizes.caption * 0.72, accent, takeaway-label),
-              text(size: size * 0.96, fill: pal.ink)[#takeaway],
-            )),)
-        } else { () },
-      ),
-      figure-frame(if fig != none { fig } else { visual-slot("Figure / Chart / Image") },
-        caption: caption, height: fig-height, inset: 11pt),
-    ),
+        figure-frame(
+          if fig != none { fig } else { visual-slot("Figure / Chart / Image") },
+          caption: caption,
+          height: fig-height,
+          inset: 14pt,
+        ),
+      )
+    },
 
     // Slide 5 — Visual Layout B: hero data plot + two side callouts + bottom bar.
     "visual_b": (
@@ -168,182 +433,315 @@
       insight-label: [KEY INSIGHT],
       insight: [],
       bottom: none,
-      ratio: (2.45fr, 1fr),
+      ratio: (2.43fr, 1fr),
       accent: pal.teal,
       insight-color: pal.coral,
-      size: sizes.caption * 1.0,
-      fig-height: 246pt,
-      card-height: 117pt,
-    ) => stack(dir: ttb, spacing: 12pt,
-      grid(columns: ratio, column-gutter: 20pt, align: top,
-        figure-frame(if fig != none { fig } else { visual-slot("Hero Data Chart / Multi-Panel Plot") },
-          height: fig-height, inset: 10pt),
-        stack(dir: ttb, spacing: 12pt,
-          label-card(obs-label, observation, accent: accent, pale: false, size: size, height: card-height),
-          label-card(insight-label, insight, accent: insight-color, pale: true, size: size, height: card-height),
+      size: sizes.caption * 0.91,
+      fig-height: 308pt,
+      card-height: auto,
+      bottom-height: 60pt,
+    ) => {
+      let card-gap = 18pt
+      let ch = if card-height != auto { card-height } else { (fig-height - card-gap) / 2 }
+      stack(
+        dir: ttb,
+        spacing: 16pt,
+        grid(
+          columns: ratio,
+          column-gutter: 19pt,
+          align: top,
+          figure-frame(
+            if fig != none { fig } else { visual-slot("Hero Data Chart / Multi-Panel Plot") },
+            height: fig-height,
+            inset: 14pt,
+          ),
+          stack(
+            dir: ttb,
+            spacing: card-gap,
+            label-card(obs-label, observation, accent: accent, pale: false, left-bar: true, size: size, height: ch),
+            label-card(insight-label, insight, accent: insight-color, pale: true, left-bar: false, size: size, height: ch),
+          ),
         ),
-      ),
-      ..if bottom != none { (bottom-bar(bottom, accent: accent, height: 50pt, size: size * 1.05),) } else { () },
-    ),
+        ..if bottom != none {
+          (bottom-bar(bottom, accent: accent, height: bottom-height, size: sizes.caption * 0.94),)
+        } else { () },
+      )
+    },
 
     // Slide 6 — Visual Layout C: synthesis visual left + 3 theme cards right.
     "visual_c": (
       fig: none,
       label: [THREE KEY THEMES],
       themes: (),
-      ratio: (2.65fr, 1fr),
+      ratio: (2.71fr, 1fr),
       accent-cycle: none,
-      size: sizes.caption * 0.96,
-      fig-height: 336pt,
-      card-height: 100pt,
+      size: sizes.caption * 0.84,
+      fig-height: 384pt,
+      card-height: auto,
     ) => {
       let cycle = if accent-cycle != none { accent-cycle } else { (pal.coral, pal.indigo, pal.teal) }
-      grid(columns: ratio, column-gutter: 22pt, align: top,
-        figure-frame(if fig != none { fig } else { visual-slot("Synthesis Visual · Mechanism Schematic") },
-          height: fig-height, inset: 10pt),
-        stack(dir: ttb, spacing: 10pt,
-          mono(sizes.caption * 0.76, pal.coral, label),
-          ..themes.enumerate().map(((i, item)) => {
+      let n = calc.max(themes.len(), 1)
+      let gap = 13pt
+      let header-reserve = 25pt
+      let ch = if card-height != auto {
+        card-height
+      } else {
+        (fig-height - header-reserve - (n - 1) * gap) / n
+      }
+      grid(
+        columns: ratio,
+        column-gutter: 18pt,
+        align: top,
+        figure-frame(
+          if fig != none { fig } else { visual-slot("Synthesis Visual · Mechanism Schematic") },
+          height: fig-height,
+          inset: 14pt,
+        ),
+        stack(
+          dir: ttb,
+          spacing: 0pt,
+          block(height: header-reserve, align(left + top, mono(sizes.chrome * 0.82, pal.coral, label, tracking: 0.05em))),
+          stack(dir: ttb, spacing: gap, ..themes.enumerate().map(((i, item)) => {
             let c = if item.len() >= 3 { item.at(2) } else { cycle.at(calc.rem(i, cycle.len())) }
-            block(width: 100%, height: card-height, fill: pal.paper_bg,
-              stroke: (left: 5pt + c, rest: 0.8pt + pal.hairline), inset: (x: 12pt, y: 9pt),
-              stack(dir: ttb, spacing: 7pt,
-                text(size: size * 1.04, weight: "bold", fill: c)[#item.at(0)],
-                text(size: size * 0.92, fill: pal.text_soft)[#item.at(1)],
-              ))
-          }),
+            panel(
+              stack(
+                dir: ttb,
+                spacing: 6pt,
+                text(size: sizes.caption * 0.92, weight: "bold", fill: c)[#item.at(0)],
+                {
+                  set par(leading: 0.66em)
+                  text(size: size, fill: pal.text_soft)[#item.at(1)]
+                },
+              ),
+              left-bar: (4.5pt, c),
+              height: ch,
+              inset: (x: 14pt, y: 11pt),
+            )
+          })),
         ),
       )
     },
 
-    // Slide 7 — Visual Layout D: full-width hero figure + caption bar.
+    // Slide 7 — Visual Layout D: full-width hero figure + summary caption bar.
     "visual_d": (
       fig: none,
       caption: none,
       summary: none,
       accent: pal.teal,
-      size: sizes.caption * 1.06,
-      fig-height: 274pt,
-    ) => stack(dir: ttb, spacing: 12pt,
-      figure-frame(if fig != none { fig } else { visual-slot("Wide Visual Canvas · Architecture · Derivation") },
-        caption: caption, height: fig-height, inset: 10pt),
-      ..if summary != none { (bottom-bar(summary, accent: accent, height: 44pt, size: size),) } else { () },
-    ),
+      size: sizes.caption * 0.95,
+      fig-height: auto,
+      bottom-height: 56pt,
+    ) => {
+      let fh = if fig-height != auto {
+        fig-height
+      } else if summary != none {
+        384pt - bottom-height - 16pt
+      } else {
+        384pt
+      }
+      stack(
+        dir: ttb,
+        spacing: 16pt,
+        figure-frame(
+          if fig != none { fig } else { visual-slot("Wide Visual Canvas · Architecture · Derivation") },
+          caption: caption,
+          height: fh,
+          inset: 14pt,
+        ),
+        ..if summary != none { (bottom-bar(summary, accent: accent, height: bottom-height, size: size),) } else { () },
+      )
+    },
 
-    // Slide 8 — Visual Layout E: side-by-side comparison panels.
+    // Slide 8 — Visual Layout E: side-by-side dual visual comparison panels.
+    // Real figures sit directly on clean white (no gray box behind white SVG);
+    // placeholders use the subtle matte slot.
     "visual_e": (
       a-label: [PANEL A], a-title: [First Plot or Case], a-fig: none, a-notes: (),
       b-label: [PANEL B], b-title: [Second Plot or Case], b-fig: none, b-notes: (),
       a-color: pal.teal, b-color: pal.coral,
-      size: sizes.caption * 0.94,
-      fig-height: 132pt,
+      size: sizes.caption * 0.92,
+      fig-height: 166pt,
+      panel-height: 384pt,
       gap: 22pt,
     ) => {
       let panel-col(label, title, fig, notes, c) = panel(
-        stack(dir: ttb, spacing: 0pt,
-          mono(sizes.caption * 0.72, c, label),
-          v(4pt),
-          text(size: size * 1.24, weight: "bold", fill: pal.ink)[#title],
-          v(8pt),
-          block(width: 100%, height: fig-height, fill: pal.matte, inset: 6pt)[
-            #align(center + horizon, if fig != none { fig } else { visual-slot("Figure") })
-          ],
+        stack(
+          dir: ttb,
+          spacing: 0pt,
+          mono(sizes.chrome * 0.80, c, label, tracking: 0.05em),
+          v(5pt),
+          text(size: sizes.normal * 0.92, weight: "bold", fill: pal.ink)[#title],
+          v(12pt),
+          block(
+            width: 100%,
+            height: fig-height,
+            fill: if fig != none { none } else { pal.matte },
+            inset: if fig != none { 2pt } else { 0pt },
+            align(center + horizon, if fig != none { fig } else { visual-slot("Figure / Plot") }),
+          ),
           ..if notes != () {
-            (v(9pt), hkust-bullets(notes, size: size, accent: c, gap: 6pt))
+            (v(14pt), hkust-bullets(notes, size: size, accent: c, gap: 9pt))
           } else { () },
         ),
-        top-bar: (5pt, c), inset: 12pt,
+        top-bar: (4.5pt, c),
+        height: panel-height,
+        inset: (x: 20pt, y: 16pt),
       )
-      grid(columns: (1fr, 1fr), column-gutter: gap, align: top,
+      grid(
+        columns: (1fr, 1fr),
+        column-gutter: gap,
+        align: top,
         panel-col(a-label, a-title, a-fig, a-notes, a-color),
         panel-col(b-label, b-title, b-fig, b-notes, b-color),
       )
     },
 
-    // Slide 9 — Three-column highlights.
-    "three_highlights": (items, accent-cycle: none, size: sizes.caption * 0.96) => {
+    // Slide 9 — Three-column highlights (full-height cards matching PPTX).
+    "three_highlights": (items, accent-cycle: none, size: sizes.caption * 0.92, card-height: 384pt) => {
       let cycle = if accent-cycle != none { accent-cycle } else { (pal.teal, pal.coral, pal.sage) }
-      grid(columns: (1fr, 1fr, 1fr), column-gutter: 18pt, align: top,
+      grid(
+        columns: (1fr, 1fr, 1fr),
+        column-gutter: 19pt,
+        align: top,
         ..items.enumerate().map(((i, item)) => {
           let c = cycle.at(calc.rem(i, cycle.len()))
           panel(
-            stack(dir: ttb, spacing: 0pt,
-              mono(sizes.xlarge * 0.82, c, numbering("01", i + 1)),
-              v(8pt),
-              text(size: size * 1.16, weight: "bold", fill: pal.ink)[#item.at(0)],
-              v(7pt),
+            stack(
+              dir: ttb,
+              spacing: 0pt,
+              mono(sizes.xlarge * 0.89, c, numbering("01", i + 1)),
+              v(10pt),
+              text(size: sizes.normal * 0.83, weight: "bold", fill: pal.ink)[#item.at(0)],
+              v(10pt),
               line(length: 100%, stroke: 0.7pt + pal.hairline),
-              v(9pt),
-              text(size: size, fill: pal.text_soft)[#item.at(1)],
+              v(12pt),
+              {
+                set par(leading: 0.70em)
+                text(size: size, fill: pal.text_soft)[#item.at(1)]
+              },
               ..if item.len() >= 3 {
-                (v(10pt), hkust-bullets(item.at(2), size: size * 0.94, accent: c, gap: 8pt))
+                (v(16pt), hkust-bullets(item.at(2), size: size * 0.96, accent: c, gap: 11pt))
               } else { () },
             ),
-            top-bar: (5pt, c), inset: 14pt,
+            top-bar: (4.5pt, c),
+            height: card-height,
+            inset: (x: 18pt, y: 18pt),
           )
         }),
       )
     },
 
     // Slide 10 — Four-part 2x2 grid (figures can also sit inside any body).
-    "quad_grid": (items, accent-cycle: none, size: sizes.caption * 1.0, card-height: 158pt) => {
+    "quad_grid": (items, accent-cycle: none, size: sizes.caption * 0.94, card-height: 181pt) => {
       let cycle = if accent-cycle != none { accent-cycle } else { (pal.coral, pal.teal, pal.indigo, pal.sage) }
-      grid(columns: (1fr, 1fr), column-gutter: 20pt, row-gutter: 18pt, align: top,
+      grid(
+        columns: (1fr, 1fr),
+        column-gutter: 23pt,
+        row-gutter: 22pt,
+        align: top,
         ..items.enumerate().map(((i, item)) => {
           let c = if item.len() >= 3 { item.at(2) } else { cycle.at(calc.rem(i, cycle.len())) }
-          block(width: 100%, height: card-height, fill: pal.paper_bg,
-            stroke: (left: 5pt + c, rest: 0.8pt + pal.hairline), inset: (x: 15pt, y: 12pt),
-            stack(dir: ttb, spacing: 0pt,
-              grid(columns: (auto, 1fr), column-gutter: 12pt, align: horizon,
-                mono(sizes.large * 0.92, c, numbering("01", i + 1)),
-                text(size: size * 1.18, weight: "bold", fill: pal.ink)[#item.at(0)]),
-              v(7pt),
-              line(length: 100%, stroke: 0.7pt + pal.hairline),
-              v(9pt),
-              text(size: size, fill: pal.text_soft)[#item.at(1)],
+          panel(
+            stack(
+              dir: ttb,
+              spacing: 0pt,
+              grid(
+                columns: (auto, 1fr),
+                column-gutter: 14pt,
+                align: horizon,
+                mono(sizes.large * 1.0, c, numbering("01", i + 1)),
+                text(size: sizes.normal * 0.83, weight: "bold", fill: pal.ink)[#item.at(0)],
+              ),
+              v(10pt),
+              line(length: 100%, stroke: 0.65pt + pal.hairline),
+              v(12pt),
+              {
+                set par(leading: 0.72em)
+                text(size: size, fill: pal.text_soft)[#item.at(1)]
+              },
             ),
+            left-bar: (5pt, c),
+            height: card-height,
+            inset: (x: 18pt, y: 16pt),
           )
         }),
       )
     },
 
-    // Slide 11 — Process & timeline (4-step or N-step sequence).
-    "process_steps": (steps, note: none, accent-cycle: none, size: sizes.caption * 0.98) => {
+    // Slide 11 — Process & timeline with horizontal connector rail behind step badges.
+    "process_steps": (steps, note: none, accent-cycle: none, size: sizes.caption * 0.94, card-height: 214pt) => {
       let cycle = if accent-cycle != none { accent-cycle } else { (pal.teal, pal.indigo, pal.coral, pal.sage) }
       let n = steps.len()
-      stack(dir: ttb, spacing: 14pt,
-        grid(columns: (1fr,) * n, column-gutter: 16pt, align: top,
-          ..steps.enumerate().map(((i, item)) => {
-            let c = cycle.at(calc.rem(i, cycle.len()))
-            stack(dir: ttb, spacing: 10pt,
-              block(width: 38pt, height: 30pt, fill: c, inset: 0pt)[
-                #align(center + horizon, mono(sizes.caption * 0.9, pal.white, numbering("01", i + 1)))
-              ],
-              panel(
-                stack(dir: ttb, spacing: 6pt,
-                  text(size: size * 1.14, weight: "bold", fill: pal.ink)[#item.at(0)],
-                  text(size: size, fill: pal.text_soft)[#item.at(1)],
-                ),
-                top-bar: (4pt, c), inset: 12pt,
-              ),
+      let badge-h = 37pt
+      let badge-w = 40pt
+      let note-h = 64pt
+      stack(
+        dir: ttb,
+        spacing: 20pt,
+        {
+          v(16pt)
+          box(width: 100%)[
+            #place(
+              top + left,
+              dx: badge-w / 2,
+              dy: badge-h / 2 - 1pt,
+              rect(width: 100% - badge-w, height: 2pt, fill: pal.hairline, stroke: none),
             )
-          }),
-        ),
+            #grid(
+              columns: (1fr,) * n,
+              column-gutter: 19pt,
+              align: top,
+              ..steps.enumerate().map(((i, item)) => {
+                let c = cycle.at(calc.rem(i, cycle.len()))
+                stack(
+                  dir: ttb,
+                  spacing: 16pt,
+                  block(width: badge-w, height: badge-h, fill: c, inset: 0pt,
+                    align(center + horizon, mono(sizes.caption * 1.0, pal.white, numbering("01", i + 1))),
+                  ),
+                  panel(
+                    stack(
+                      dir: ttb,
+                      spacing: 10pt,
+                      text(size: sizes.normal * 0.80, weight: "bold", fill: pal.ink)[#item.at(0)],
+                      {
+                        set par(leading: 0.74em)
+                        text(size: size, fill: pal.text_soft)[#item.at(1)]
+                      },
+                    ),
+                    top-bar: (4pt, c),
+                    height: card-height,
+                    inset: (x: 16pt, y: 18pt),
+                  ),
+                )
+              }),
+            )
+          ]
+        },
         ..if note != none {
-          (block(width: 100%, height: 50pt, fill: pal.paper_bg,
-            stroke: (left: 5pt + pal.teal, rest: 0.8pt + pal.hairline), inset: (x: 14pt, y: 6pt))[
-            #align(left + horizon, text(size: size, fill: pal.ink)[#note])
-          ],)
+          (panel(
+            align(left + horizon, {
+              set par(leading: 0.66em)
+              text(size: size, fill: pal.ink)[#note]
+            }),
+            fill: pal.paper_bg,
+            line-color: pal.hairline,
+            left-bar: (5pt, pal.teal),
+            height: note-h,
+            inset: (x: 18pt, y: 10pt),
+          ),)
         } else { () },
       )
     },
 
-    // Expose helpers for custom compositions.
+    // Expose helpers and HKUST-styled table/callout for custom compositions.
     "panel": panel,
     "visual_slot": visual-slot,
     "figure_frame": figure-frame,
     "hkust_bullets": hkust-bullets,
     "bottom_bar": bottom-bar,
     "label_card": label-card,
+    "hkust_table": hkust-data-table,
+    "hkust_callout": hkust-callout,
   )
 }

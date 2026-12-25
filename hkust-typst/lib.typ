@@ -35,19 +35,26 @@
   // from `cjk-font`. Only list installed families (Typst warns on missing names).
   let font-family = if cjk-font != none and type(font) == str { (font, cjk-font) } else { font }
   let mono-family = if cjk-font != none and type(mono-font) == str { (mono-font, cjk-font) } else { mono-font }
+  let hkust-layouts = make-hkust-layouts(pal, scale, mono-family)
   let theme-fn(font: font-family, ..args, body) = {
     set text(font: font, size: scale.normal, fill: pal.text, lang: lang)
-    set par(leading: 0.62em)
-    set list(indent: 0pt, body-indent: 0.65em, spacing: 0.6em,
-      marker: text(font: font-family, fill: pal.teal, size: 0.8em)[▪])
+    set par(leading: 0.68em)
+    set list(
+      indent: 0pt,
+      body-indent: 0.65em,
+      spacing: 0.6em,
+      marker: text(font: font-family, fill: pal.teal, size: 0.72em)[▪],
+    )
+    show raw.where(block: false): set text(font: mono-family, size: 0.88em, fill: pal.teal_deep)
     show math.equation: set text(font: "New Computer Modern Math")
     show: touying-slides.with(
       config-page(
-        paper: "presentation-16-9",
+        width: 960pt,
+        height: 540pt,
         fill: pal.paper,
-        margin: (top: 100pt, bottom: 38pt, x: 45pt),
-        header-ascent: 8pt,
-        footer-descent: 10pt,
+        margin: (top: 102pt, bottom: 50pt, x: 45pt),
+        header-ascent: 19pt,
+        footer-descent: 18pt,
       ),
       config-common(
         slide-fn: hkust-body-slide,
@@ -84,8 +91,13 @@
     sizes: scale,
     font: font-family,
     mono-font: mono-family,
-    gadgets: sci-gadgets(pal, sizes: scale),
-    layouts: sci-layouts(pal, sizes: scale) + make-hkust-layouts(pal, scale, mono-family),
+    // Override `data_table` and `callout` with HKUST-styled versions that preserve
+    // sci-brain-slides signatures so `/write-slides` decks blend seamlessly.
+    gadgets: sci-gadgets(pal, sizes: scale) + (
+      data_table: hkust-layouts.hkust_table,
+      callout: hkust-layouts.hkust_callout,
+    ),
+    layouts: sci-layouts(pal, sizes: scale) + hkust-layouts,
     // HKUST slide-level helpers (avoid colliding with `*`-imported sci-brain names):
     title-slide: hkust-title-slide,
     section-slide: hkust-section-slide,

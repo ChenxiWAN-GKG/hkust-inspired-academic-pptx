@@ -17,9 +17,12 @@
   teal_pale: rgb("#EEF5F7"),
   teal_deep: rgb("#1F5462"),   // darker teal for high-contrast text emphasis
   sage: rgb("#2F7D5B"),
+  sage_pale: rgb("#EEF6F2"),
   coral: rgb("#C2593F"),
   coral_pale: rgb("#FBF1EE"),
   indigo: rgb("#4E5D94"),
+  indigo_pale: rgb("#F0F2F8"),
+  navy_pale: rgb("#EEF3F8"),
   navy_mid: rgb("#2B5B8A"),
   cover_sub: rgb("#C7DBEE"),
   cover_muted: rgb("#9CBCD8"),
@@ -29,7 +32,7 @@
 )
 
 // Merge order lets callers override any token (sci-brain semantic keys or
-// HKUST color names) via `hkust-setup(palette-overrides: (...))`.
+// HKUST color names) via `setup-hkust(palette-overrides: (...))`.
 #let make-palette(overrides: (:)) = {
   let c = hkust-colors + overrides
   (
