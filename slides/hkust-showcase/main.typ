@@ -25,16 +25,16 @@
 
 #show: deck.theme.with(config-info(
   title: [HKUST-Inspired\ Academic Slides],
-  subtitle: [A figure-first house style running on sci-brain-slides and Touying],
-  author: [Author Name  ·  Department of XXX],
-  institution: [HKUST(GZ)  ·  Thrust / School],
-  date: [Seminar  ·  December 2026],
+  author: [Author Name],
+  institution: [Advanced Materials Thrust  ·  Function Hub  ·  HKUST(GZ)],
+  date: [Invited Seminar  ·  December 2026],
 ))
 
-// 01 Cover (PPTX slide 1) — navy, gold bar, right visual (pass `visual: none` for text-only).
+// 01 Cover — uncluttered navy canvas (no subtitle, no cover figure by default, larger author)
+// with the official HKUST(GZ) Advanced Materials Thrust reversed logo at top-left.
 #(deck.title-slide)(
-  visual: image("figures/cover_art.svg", width: 100%, height: 100%, fit: "contain"),
-  kicker: [HKUST(GZ)  ·  SEMINAR / CONFERENCE],
+  logo: deck.amat-logo,
+  kicker: [INVITED SEMINAR],
 )
 
 // 02 Contents (PPTX slide 2) — placed via `(deck.slide)` so no redundant section break precedes it.

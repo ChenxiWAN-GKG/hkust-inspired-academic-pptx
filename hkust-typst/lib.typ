@@ -31,14 +31,15 @@
 ) = {
   let pal = make-palette(overrides: palette-overrides)
   let scale = type-scale(text-size: text-size, overrides: sizes)
+  let is-zh = lang == "zh"
   // Typst font arrays do per-script fallback: Latin glyphs from `font`, CJK glyphs
   // from `cjk-font`. Only list installed families (Typst warns on missing names).
   let font-family = if cjk-font != none and type(font) == str { (font, cjk-font) } else { font }
   let mono-family = if cjk-font != none and type(mono-font) == str { (mono-font, cjk-font) } else { mono-font }
-  let hkust-layouts = make-hkust-layouts(pal, scale, mono-family)
+  let hkust-layouts = make-hkust-layouts(pal, scale, mono-family, lang: lang)
   let theme-fn(font: font-family, ..args, body) = {
-    set text(font: font, size: scale.normal, fill: pal.text, lang: lang)
-    set par(leading: 0.68em)
+    set text(font: font, size: scale.normal, fill: pal.text, lang: lang, cjk-latin-spacing: auto)
+    set par(leading: if is-zh { 0.80em } else { 0.68em })
     set list(
       indent: 0pt,
       body-indent: 0.65em,
@@ -78,6 +79,7 @@
         sizes: scale,
         mono-font: mono-family,
         footer-left: footer-left,
+        lang: lang,
       ),
       extra-config,
       ..args,
@@ -91,11 +93,12 @@
     sizes: scale,
     font: font-family,
     mono-font: mono-family,
-    // Override `data_table` and `callout` with HKUST-styled versions that preserve
-    // sci-brain-slides signatures so `/write-slides` decks blend seamlessly.
+    // Override `data_table`, `callout`, and `rail_pull` with HKUST-styled versions
+    // that preserve sci-brain-slides signatures and adapt cleanly to CJK.
     gadgets: sci-gadgets(pal, sizes: scale) + (
       data_table: hkust-layouts.hkust_table,
       callout: hkust-layouts.hkust_callout,
+      rail_pull: hkust-layouts.hkust_rail_pull,
     ),
     layouts: sci-layouts(pal, sizes: scale) + hkust-layouts,
     // HKUST slide-level helpers (avoid colliding with `*`-imported sci-brain names):
@@ -106,5 +109,8 @@
     slide: hkust-slide,
     body-slide: hkust-body-slide,
     cite-footer: cite-footer,
+    // Ready-to-use HKUST(GZ) AMAT logos (paths resolve relative to hkust-typst/):
+    amat-logo: image("assets/amat-logo-light.png", height: 44pt),
+    amat-logo-dark: image("assets/amat-logo-dark.png", height: 44pt),
   )
 }

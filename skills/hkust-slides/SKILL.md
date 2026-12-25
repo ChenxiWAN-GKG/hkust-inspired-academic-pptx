@@ -52,10 +52,9 @@ Keep line 1 of `slides/<talk-name>/main.typ` exactly as `typst init` wrote it (e
 **Importing `hkust-typst/lib.typ`:**
 - **Inside `HKUST_ROOT`**: import directly via
   `#import "../../hkust-typst/lib.typ": setup-hkust`.
-- **Inside another research project**: copy the four lightweight theme files
-  (`palette.typ`, `theme.typ`, `layouts.typ`, `lib.typ`) from
-  `$HKUST_ROOT/hkust-typst/` into `slides/hkust-typst/` (so the project remains
-  self-contained and portable for coauthors with `--root .`) and import
+- **Inside another research project**: copy `$HKUST_ROOT/hkust-typst/` (the 4 `.typ`
+  files plus `assets/` if using `deck.amat-logo`) into `slides/hkust-typst/` (so the
+  project remains self-contained and portable for coauthors with `--root .`) and import
   `#import "../hkust-typst/lib.typ": setup-hkust`. If using the bundled brand fonts
   (`Mulish` / `Noto Sans SC`), pass `--font-path "$HKUST_ROOT/fonts"`.
 
@@ -88,16 +87,16 @@ Replace `setup(theme: ...)` in `slides/<talk-name>/main.typ` with `setup-hkust(.
 
 #show: deck.theme.with(config-info(
   title: [Talk Title],
-  subtitle: [Optional subtitle],
   author: [Author Name],
-  institution: [Thrust / Hub, HKUST(GZ)],
+  institution: [Advanced Materials Thrust  ·  Function Hub  ·  HKUST(GZ)],
   date: [Venue  ·  Year],
 ))
 
-// Cover slide (`visual: none` for text-only, `visual: auto` for placeholder, or `image(...)`).
+// Uncluttered cover slide (`visual: none` by default; `deck.amat-logo` embeds the
+// HKUST(GZ) Advanced Materials Thrust reversed logo at top-left; pass `logo: none` to omit).
 #(deck.title-slide)(
-  visual: image("figures/cover.svg", width: 100%, height: 100%, fit: "contain"),
-  kicker: [HKUST(GZ)  ·  SEMINAR],
+  logo: deck.amat-logo,
+  kicker: [INVITED SEMINAR],
 )
 
 // Contents slide without a redundant preceding section break:
@@ -144,7 +143,7 @@ Choose the layout that best fits each slide's visual structure (all support `#pa
 
 | Slide purpose | Layout / call | Ideal figure ratio & key arguments |
 |---|---|---|
-| Cover | `#(deck.title-slide)(...)` | `visual:` (`image(...)`, `none`, or `auto`), `kicker:`, `extra:` |
+| Cover | `#(deck.title-slide)(...)` | `visual: none` (default uncluttered cover, or `image(...)`), `logo:`, `logo-align: top + left`, `logo-box:`, `kicker:`, `extra:` |
 | Contents / Roadmap | `#outline_cards(...)` | `items: ((title, sub[, color]), ...)` or omit for `auto` from `=` headings |
 | Points + takeaway + figure | `#visual_a(...)` | Right fig `~1.3:1`; `bullets: ((lead, body), ...)`, `takeaway:`, `fig:`, `caption:` |
 | Hero plot + 2 callouts + bar | `#visual_b(...)` | Wide plot `~2:1`; `fig:`, `observation:`, `insight:`, `bottom:` |
@@ -178,7 +177,10 @@ or `hkust-typst/layouts.typ`.
   `--input font=Arial --input mono-font="DejaVu Sans Mono"`.
 - **Chinese on macOS (system fonts):** pass `--input cjk-font="PingFang SC" --input lang=zh`
   (Simplified, HKUST(GZ) default) or `--input cjk-font="PingFang HK" --input lang=zh`
-  (Hong Kong Traditional).
+  (Hong Kong Traditional). Setting `lang: "zh"` automatically increases CJK line
+  leading, strips redundant spaces after full-width colons (`：`), disables faux-italic
+  on Chinese citations/pull-quotes, and localizes default card/closing labels. See
+  `$HKUST_ROOT/slides/hkust-showcase-zh/` for a complete 17-page Chinese reference deck.
 - **HKUST brand-exact bundled fonts (cross-platform):** `$HKUST_ROOT/fonts/` bundles
   OFL-licensed `"Mulish"` (official English body font, formerly Muli) and
   `"Noto Sans SC"` (思源黑体). Pass `--font-path "$HKUST_ROOT/fonts"` on every

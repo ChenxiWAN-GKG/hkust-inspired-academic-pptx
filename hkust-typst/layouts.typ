@@ -1,8 +1,10 @@
 // HKUST body layouts (Slides 2, 4–12 of the PPTX template) built as pure-Typst
-// code-mode compositions bound to the active palette, type scale, and mono font.
+// code-mode compositions bound to the active palette, type scale, mono font, and language.
 // Canvas body area is 870pt x 388pt (matching PPTX 12.09in x 5.39in 1:1).
 
-#let make-hkust-layouts(pal, sizes, mono-font) = {
+#let make-hkust-layouts(pal, sizes, mono-font, lang: "en") = {
+  let is-zh = lang == "zh"
+  let body-leading = if is-zh { 0.80em } else { 0.68em }
   let mono(size, fill, body, weight: "bold", style: "normal", tracking: 0pt) = {
     text(font: mono-font, size: size, fill: fill, weight: weight, style: style, tracking: tracking)[#body]
   }
@@ -78,7 +80,7 @@
         if dark { pal.cover_slot_text } else { pal.faint },
         label,
         weight: "normal",
-        style: "italic",
+        style: if is-zh { "normal" } else { "italic" },
       )),
     )
   }
@@ -106,13 +108,18 @@
   }
 
   // Bullet list matching PPTX: crisp square marker + bold ink lead + muted body.
-  // Accepts an array of `(lead, body)` pairs, plain items, or arbitrary content.
+  // Automatically avoids adding an extra ASCII space after full-width CJK punctuation (：、。).
   let hkust-bullets(items, size: sizes.caption * 0.96, accent: pal.teal, gap: 11pt) = {
     if type(items) == array {
       let n = items.len()
       let rows = items.enumerate().map(((i, it)) => {
         let body-content = if type(it) == array {
-          [#text(weight: "bold", fill: pal.ink)[#it.at(0)] #text(fill: pal.text_soft)[#it.at(1)]]
+          let lead = it.at(0)
+          let has-cjk-punct = type(lead) == str and (
+            lead.ends-with("：") or lead.ends-with("。") or lead.ends-with("、") or lead.ends-with("，")
+          )
+          let sep = if has-cjk-punct { [] } else { [ ] }
+          [#text(weight: "bold", fill: pal.ink)[#lead]#sep#text(fill: pal.text_soft)[#it.at(1)]]
         } else {
           text(fill: pal.text)[#it]
         }
@@ -121,9 +128,10 @@
             columns: (auto, 1fr),
             column-gutter: 8pt,
             align: top,
-            block(inset: (top: size * 0.30), rect(width: size * 0.30, height: size * 0.30, fill: accent)),
+            block(inset: (top: size * (if is-zh { 0.34 } else { 0.30 })),
+              rect(width: size * 0.30, height: size * 0.30, fill: accent)),
             block(width: 100%, {
-              set par(leading: 0.68em)
+              set par(leading: body-leading)
               text(size: size, body-content)
             }),
           )
@@ -132,7 +140,7 @@
       stack(dir: ttb, ..rows)
     } else {
       block({
-        set par(leading: 0.68em)
+        set par(leading: body-leading)
         text(size: size, fill: pal.text)[#items]
       })
     }
@@ -163,9 +171,9 @@
     let inner = stack(
       dir: ttb,
       spacing: 9pt,
-      mono(sizes.chrome * 0.80, accent, label, tracking: 0.05em),
+      mono(sizes.chrome * (if is-zh { 0.84 } else { 0.80 }), accent, label, tracking: 0.05em),
       {
-        set par(leading: 0.72em)
+        set par(leading: if is-zh { 0.82em } else { 0.72em })
         text(size: size, fill: if pale { pal.ink } else { pal.text_soft })[#body]
       },
     )
@@ -198,7 +206,7 @@
       stroke: 0.95pt + accent,
       inset: (x: 18pt, y: 8pt),
       align(left + horizon, {
-        set par(leading: 0.66em)
+        set par(leading: body-leading)
         text(size: size, fill: pal.ink)[#body]
       }),
     )
@@ -258,7 +266,7 @@
         else if calc.rem(y - 1, 2) == 0 { pal.paper_bg }
         else { pal.paper }
       },
-      table.header(..head.map(h => mono(sizes.chrome * 0.82, pal.muted, upper(h), tracking: 0.05em))),
+      table.header(..head.map(h => mono(sizes.chrome * (if is-zh { 0.86 } else { 0.82 }), pal.muted, upper(h), tracking: 0.05em))),
       ..body.enumerate().map(((i, r)) => {
         let emph = i in highlight
         r.enumerate().map(((j, c)) => {
@@ -282,7 +290,7 @@
     kind: "info",
     color: none,
     compact: false,
-    size: sizes.caption * 1.05,
+    size: sizes.caption * 1.04,
     height: auto,
   ) = {
     let kind-map = (
@@ -301,9 +309,9 @@
       stack(
         dir: ttb,
         spacing: if compact { 5pt } else { 7pt },
-        mono(sizes.chrome * 0.82, c, upper(label), tracking: 0.05em),
+        mono(sizes.chrome * (if is-zh { 0.86 } else { 0.82 }), c, upper(label), tracking: 0.05em),
         {
-          set par(leading: if compact { 0.56em } else { 0.68em })
+          set par(leading: if compact { 0.62em } else { body-leading })
           text(size: size, fill: pal.ink)[#body]
         },
       ),
@@ -314,6 +322,22 @@
       inset: if compact { (x: 14pt, y: 10pt) } else { (x: 16pt, y: 13pt) },
     )
   }
+
+  // HKUST-harmonized rail_pull: avoids awkward faux-italic on Chinese text.
+  let hkust-rail-pull(body) = block(
+    width: 100%,
+    inset: (left: 14pt, y: 6pt),
+    stroke: (left: 3.5pt + pal.accent),
+    {
+      set par(leading: if is-zh { 0.72em } else { 0.58em })
+      text(
+        size: sizes.large * (if is-zh { 0.90 } else { 0.96 }),
+        style: if is-zh { "normal" } else { "italic" },
+        weight: if is-zh { "medium" } else { "regular" },
+        fill: pal.ink,
+      )[#body]
+    },
+  )
 
   return (
     // Slide 2: Contents (explicit items or auto from level-1 headings).
@@ -338,7 +362,7 @@
               mono(sizes.large * 1.0, c, numbering("01", i + 1)),
               stack(
                 dir: ttb,
-                spacing: 5pt,
+                spacing: if is-zh { 6pt } else { 5pt },
                 text(size: size, weight: "bold", fill: pal.ink)[#e.at(0)],
                 ..if e.at(1) != none and e.at(1) != "" {
                   (text(size: sizes.caption * 0.93, fill: pal.text_soft)[#e.at(1)],)
@@ -372,10 +396,10 @@
     // Slide 4 — Visual Layout A: left text card + takeaway callout, right figure.
     // Left column aligns bottom-to-bottom with right figure frame (`fig-height`).
     "visual_a": (
-      points-title: [Main Points],
+      points-title: auto,
       bullets: (),
       takeaway: none,
-      takeaway-label: [KEY TAKEAWAY],
+      takeaway-label: auto,
       fig: none,
       caption: none,
       ratio: (41.5fr, 58.5fr),
@@ -384,6 +408,8 @@
       fig-height: 384pt,
       takeaway-height: 86pt,
     ) => {
+      let pt-title = if points-title != auto { points-title } else if is-zh { [核心要点] } else { [Main Points] }
+      let tk-label = if takeaway-label != auto { takeaway-label } else if is-zh { [核心结论] } else { [KEY TAKEAWAY] }
       let gap = 16pt
       let main-h = if takeaway != none { fig-height - takeaway-height - gap } else { fig-height }
       grid(
@@ -397,7 +423,7 @@
             stack(
               dir: ttb,
               spacing: 14pt,
-              text(size: sizes.normal * 0.83, weight: "bold", fill: pal.ink)[#points-title],
+              text(size: sizes.normal * 0.83, weight: "bold", fill: pal.ink)[#pt-title],
               hkust-bullets(bullets, size: size, accent: accent, gap: 13pt),
             ),
             top-bar: (4.5pt, accent),
@@ -406,7 +432,7 @@
           ),
           ..if takeaway != none {
             (label-card(
-              takeaway-label,
+              tk-label,
               takeaway,
               accent: accent,
               pale: true,
@@ -428,9 +454,9 @@
     // Slide 5 — Visual Layout B: hero data plot + two side callouts + bottom bar.
     "visual_b": (
       fig: none,
-      obs-label: [PRIMARY OBSERVATION],
+      obs-label: auto,
       observation: [],
-      insight-label: [KEY INSIGHT],
+      insight-label: auto,
       insight: [],
       bottom: none,
       ratio: (2.43fr, 1fr),
@@ -441,6 +467,8 @@
       card-height: auto,
       bottom-height: 60pt,
     ) => {
+      let o-label = if obs-label != auto { obs-label } else if is-zh { [主要观测] } else { [PRIMARY OBSERVATION] }
+      let i-label = if insight-label != auto { insight-label } else if is-zh { [关键洞见] } else { [KEY INSIGHT] }
       let card-gap = 18pt
       let ch = if card-height != auto { card-height } else { (fig-height - card-gap) / 2 }
       stack(
@@ -458,8 +486,8 @@
           stack(
             dir: ttb,
             spacing: card-gap,
-            label-card(obs-label, observation, accent: accent, pale: false, left-bar: true, size: size, height: ch),
-            label-card(insight-label, insight, accent: insight-color, pale: true, left-bar: false, size: size, height: ch),
+            label-card(o-label, observation, accent: accent, pale: false, left-bar: true, size: size, height: ch),
+            label-card(i-label, insight, accent: insight-color, pale: true, left-bar: false, size: size, height: ch),
           ),
         ),
         ..if bottom != none {
@@ -471,14 +499,15 @@
     // Slide 6 — Visual Layout C: synthesis visual left + 3 theme cards right.
     "visual_c": (
       fig: none,
-      label: [THREE KEY THEMES],
+      label: auto,
       themes: (),
       ratio: (2.71fr, 1fr),
       accent-cycle: none,
-      size: sizes.caption * 0.84,
+      size: sizes.caption * (if is-zh { 0.86 } else { 0.84 }),
       fig-height: 384pt,
       card-height: auto,
     ) => {
+      let lbl = if label != auto { label } else if is-zh { [三大核心维度] } else { [THREE KEY THEMES] }
       let cycle = if accent-cycle != none { accent-cycle } else { (pal.coral, pal.indigo, pal.teal) }
       let n = calc.max(themes.len(), 1)
       let gap = 13pt
@@ -500,7 +529,8 @@
         stack(
           dir: ttb,
           spacing: 0pt,
-          block(height: header-reserve, align(left + top, mono(sizes.chrome * 0.82, pal.coral, label, tracking: 0.05em))),
+          block(height: header-reserve, align(left + top,
+            mono(sizes.chrome * (if is-zh { 0.86 } else { 0.82 }), pal.coral, lbl, tracking: 0.05em))),
           stack(dir: ttb, spacing: gap, ..themes.enumerate().map(((i, item)) => {
             let c = if item.len() >= 3 { item.at(2) } else { cycle.at(calc.rem(i, cycle.len())) }
             panel(
@@ -509,7 +539,7 @@
                 spacing: 6pt,
                 text(size: sizes.caption * 0.92, weight: "bold", fill: c)[#item.at(0)],
                 {
-                  set par(leading: 0.66em)
+                  set par(leading: if is-zh { 0.76em } else { 0.66em })
                   text(size: size, fill: pal.text_soft)[#item.at(1)]
                 },
               ),
@@ -568,9 +598,9 @@
         stack(
           dir: ttb,
           spacing: 0pt,
-          mono(sizes.chrome * 0.80, c, label, tracking: 0.05em),
+          mono(sizes.chrome * (if is-zh { 0.84 } else { 0.80 }), c, label, tracking: 0.05em),
           v(5pt),
-          text(size: sizes.normal * 0.92, weight: "bold", fill: pal.ink)[#title],
+          text(size: sizes.normal * 0.90, weight: "bold", fill: pal.ink)[#title],
           v(12pt),
           block(
             width: 100%,
@@ -616,7 +646,7 @@
               line(length: 100%, stroke: 0.7pt + pal.hairline),
               v(12pt),
               {
-                set par(leading: 0.70em)
+                set par(leading: body-leading)
                 text(size: size, fill: pal.text_soft)[#item.at(1)]
               },
               ..if item.len() >= 3 {
@@ -656,7 +686,7 @@
               line(length: 100%, stroke: 0.65pt + pal.hairline),
               v(12pt),
               {
-                set par(leading: 0.72em)
+                set par(leading: body-leading)
                 text(size: size, fill: pal.text_soft)[#item.at(1)]
               },
             ),
@@ -705,7 +735,7 @@
                       spacing: 10pt,
                       text(size: sizes.normal * 0.80, weight: "bold", fill: pal.ink)[#item.at(0)],
                       {
-                        set par(leading: 0.74em)
+                        set par(leading: if is-zh { 0.84em } else { 0.74em })
                         text(size: size, fill: pal.text_soft)[#item.at(1)]
                       },
                     ),
@@ -721,7 +751,7 @@
         ..if note != none {
           (panel(
             align(left + horizon, {
-              set par(leading: 0.66em)
+              set par(leading: body-leading)
               text(size: size, fill: pal.ink)[#note]
             }),
             fill: pal.paper_bg,
@@ -734,7 +764,7 @@
       )
     },
 
-    // Expose helpers and HKUST-styled table/callout for custom compositions.
+    // Expose helpers and HKUST-styled gadgets for custom compositions.
     "panel": panel,
     "visual_slot": visual-slot,
     "figure_frame": figure-frame,
@@ -743,5 +773,6 @@
     "label_card": label-card,
     "hkust_table": hkust-data-table,
     "hkust_callout": hkust-callout,
+    "hkust_rail_pull": hkust-rail-pull,
   )
 }

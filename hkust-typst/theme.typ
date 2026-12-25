@@ -13,7 +13,15 @@
 }
 
 // Crisp zero-miter card with optional left accent bar (matches PPTX overlaid rects).
-#let _left-bar-card(body, fill: white, line-color: rgb("#DDE1E6"), bar-width: 5pt, bar-color: rgb("#2C6E7F"), height: auto, inset: 14pt) = {
+#let _left-bar-card(
+  body,
+  fill: white,
+  line-color: rgb("#DDE1E6"),
+  bar-width: 5pt,
+  bar-color: rgb("#2C6E7F"),
+  height: auto,
+  inset: 14pt,
+) = {
   block(
     width: 100%,
     height: height,
@@ -37,6 +45,7 @@
   let pal = s.store.palette
   let sizes = s.store.sizes
   let mf = s.store.mono-font
+  let is-zh = s.store.at("lang", default: "en") == "zh"
   let kicker-body = if kicker != auto {
     kicker
   } else {
@@ -58,20 +67,22 @@
         column-gutter: 9pt,
         align: horizon,
         rect(width: 24.5pt, height: 3pt, fill: pal.navy, stroke: none),
-        _mono(mf, sizes.chrome * 0.80, pal.gold, kicker-body, tracking: 0.05em),
+        _mono(mf, sizes.chrome * (if is-zh { 0.84 } else { 0.80 }), pal.gold, kicker-body,
+          tracking: if is-zh { 0.04em } else { 0.05em }),
         [],
       ),
-      text(size: sizes.large * 0.98, weight: "bold", fill: pal.ink)[#title-body],
+      text(size: sizes.large * (if is-zh { 0.95 } else { 0.98 }), weight: "bold", fill: pal.ink)[#title-body],
     ),
   )
 })
 
 // Footer builder: quiet hairline + flush gold tick + faint footer text
-// + optional italic citation + automatic navy mono slide number.
+// + optional citation + automatic navy mono slide number.
 #let make-footer() = (s => {
   let pal = s.store.palette
   let sizes = s.store.sizes
   let mf = s.store.mono-font
+  let is-zh = s.store.at("lang", default: "en") == "zh"
   let footer-left = s.store.at("footer-left", default: none)
   let footer-color = pal.at("faint", default: pal.text_soft)
   block(width: 100%, stroke: (top: 0.65pt + pal.hairline), inset: (top: 6.5pt))[
@@ -86,7 +97,11 @@
       context {
         let c = citation-state.get()
         if c != none {
-          align(right, text(size: sizes.chrome * 0.74, style: "italic", fill: footer-color)[#c])
+          align(right, text(
+            size: sizes.chrome * (if is-zh { 0.78 } else { 0.74 }),
+            style: if is-zh { "normal" } else { "italic" },
+            fill: footer-color,
+          )[#c])
         }
       },
       align(right, _mono(mf, sizes.chrome * 0.80, pal.navy, context utils.slide-counter.display())),
@@ -125,6 +140,7 @@
 #let hkust-section-slide(body, ..args) = touying-slide-wrapper(self => {
   let pal = self.store.palette
   let sizes = self.store.sizes
+  let is-zh = self.store.at("lang", default: "en") == "zh"
   let num-block = context {
     let here-page = here().page()
     let n = query(heading.where(level: 1)).filter(h => h.location().page() <= here-page).len()
@@ -155,15 +171,15 @@
           spacing: 14pt,
           _mono(self.store.mono-font, sizes.chrome * 0.88, pal.gold_light, "SECTION", tracking: 0.08em),
           {
-            set par(leading: 0.48em)
-            text(size: sizes.xlarge * 1.17, weight: "bold", fill: pal.white)[
+            set par(leading: if is-zh { 0.56em } else { 0.48em })
+            text(size: sizes.xlarge * (if is-zh { 1.12 } else { 1.17 }), weight: "bold", fill: pal.white)[
               #utils.display-current-heading(level: 1)
             ]
           },
           ..if body != none {
             ({
-              set par(leading: 0.72em)
-              text(size: sizes.large * 0.73, fill: pal.cover_sub)[#body]
+              set par(leading: if is-zh { 0.82em } else { 0.72em })
+              text(size: sizes.large * (if is-zh { 0.70 } else { 0.73 }), fill: pal.cover_sub)[#body]
             },)
           } else { () },
         )),
@@ -172,19 +188,31 @@
   )
 })
 
-// Cover slide: deep navy + gold vertical bar + optional right-hand visual.
-// `visual`: auto -> dashed placeholder slot; none -> no right column;
-//           content (e.g. image("...")) -> shown in the right column.
+// Cover slide: spacious deep navy + gold vertical bar + optional logo + optional visual.
+// - `visual`: none (default, uncluttered full-width cover), content (e.g. image(...)),
+//             or `auto` (dashed placeholder slot).
+// - `logo`: optional institutional/thrust logo content (falls back to `config-info(logo: ...)`).
+// - `logo-align`: placement on the cover (default `top + left`; also `top + right`, `bottom + right`).
+// - `logo-box`: set true to place a subtle crisp white badge behind dark-on-light logos.
+// - `kicker`: optional gold mono label above title (pass `none` to omit).
 #let hkust-title-slide(
-  visual: auto,
-  kicker: [INSTITUTION  ·  CONFERENCE / SEMINAR],
+  visual: none,
+  logo: auto,
+  logo-align: top + left,
+  logo-box: false,
+  kicker: [HKUST(GZ)  ·  SEMINAR],
   extra: none,
   config: (:),
   ..args,
 ) = touying-slide-wrapper(self => {
   let pal = self.store.palette
   let sizes = self.store.sizes
+  let is-zh = self.store.at("lang", default: "en") == "zh"
   let info = self.info + args.named()
+  let resolved-logo = if logo != auto { logo } else { info.at("logo", default: none) }
+  let has-visual = visual != none
+  let has-subtitle = info.at("subtitle", default: none) != none
+  let margin-x = if has-visual { 54pt } else { 68pt }
   touying-slide(
     self: self,
     config: utils.merge-dicts(
@@ -193,75 +221,112 @@
         header: none,
         footer: none,
         fill: pal.navy,
-        margin: (left: 52pt, right: 44pt, top: 44pt, bottom: 44pt),
+        margin: (left: margin-x, right: if has-visual { 46pt } else { 68pt }, top: 42pt, bottom: 44pt),
       ),
       config,
     ),
     {
-      set align(left + horizon)
-      let meta-parts = ()
-      if info.author != none { meta-parts.push(text(size: sizes.caption * 0.93, fill: pal.cover_muted)[#info.author]) }
+      let rendered-logo = if resolved-logo != none {
+        if logo-box {
+          box(fill: pal.white, radius: 3pt, inset: (x: 12pt, y: 7pt), resolved-logo)
+        } else {
+          resolved-logo
+        }
+      } else { none }
+
+      if rendered-logo != none {
+        place(logo-align, rendered-logo)
+      }
+
+      let sub-meta = ()
       if info.institution != none {
-        meta-parts.push(text(size: sizes.caption * 0.93, fill: pal.cover_muted)[#info.institution])
+        sub-meta.push(text(size: sizes.caption * 1.0, fill: pal.cover_sub)[#info.institution])
       }
       if info.date != none {
-        meta-parts.push(text(size: sizes.caption * 0.93, fill: pal.cover_muted)[#utils.display-info-date(self)])
+        sub-meta.push(text(size: sizes.caption * 0.95, fill: pal.cover_muted)[#utils.display-info-date(self)])
       }
+
+      let title-size = if has-visual {
+        sizes.xlarge * (if is-zh { 1.12 } else { 1.18 })
+      } else {
+        sizes.xlarge * (if is-zh { 1.20 } else { 1.28 })
+      }
+
       let left-block = block(
         stroke: (left: 6pt + pal.gold_light),
-        inset: (left: 25pt, y: 6pt),
+        inset: (left: 28pt, y: 8pt),
         width: 100%,
         stack(
           dir: ttb,
           spacing: 0pt,
-          _mono(self.store.mono-font, sizes.chrome * 0.88, pal.gold_light, kicker, tracking: 0.06em),
-          v(20pt),
+          ..if kicker != none {
+            (_mono(self.store.mono-font, sizes.chrome * 0.90, pal.gold_light, kicker, tracking: 0.07em), v(20pt))
+          } else { () },
           {
-            set par(leading: 0.44em)
-            text(size: sizes.xlarge * 1.22, weight: "bold", fill: pal.white)[#info.title]
+            set par(leading: if is-zh { 0.56em } else { 0.42em })
+            text(size: title-size, weight: "bold", fill: pal.white)[#info.title]
           },
-          ..if info.at("subtitle", default: none) != none {
+          ..if has-subtitle {
             (v(18pt), {
-              set par(leading: 0.76em)
-              text(size: sizes.large * 0.76, fill: pal.cover_sub)[#info.subtitle]
+              set par(leading: if is-zh { 0.82em } else { 0.72em })
+              text(size: sizes.large * (if is-zh { 0.72 } else { 0.75 }), fill: pal.cover_sub)[#info.subtitle]
             })
           } else { () },
-          v(24pt),
-          line(length: 100%, stroke: 0.9pt + pal.navy_mid),
-          v(16pt),
-          stack(dir: ttb, spacing: 7pt, ..meta-parts),
-          ..if extra != none { (v(10pt), extra) } else { () },
+          v(if has-subtitle { 26pt } else { 32pt }),
+          line(length: if has-visual { 100% } else { 68% }, stroke: 0.9pt + pal.navy_mid),
+          v(22pt),
+          ..if info.author != none {
+            (
+              text(size: sizes.normal * 1.10, weight: "bold", fill: pal.white)[
+                #info.author
+              ],
+              ..if sub-meta.len() > 0 { (v(10pt),) } else { () },
+            )
+          } else { () },
+          ..if sub-meta.len() > 0 {
+            (stack(dir: ttb, spacing: 6pt, ..sub-meta),)
+          } else { () },
+          ..if extra != none { (v(12pt), extra) } else { () },
         ),
       )
-      if visual != none {
-        grid(
-          columns: (1.58fr, 1fr),
-          column-gutter: 44pt,
-          align: (left + horizon, center + horizon),
-          left-block,
-          block(width: 100%, height: 374pt, align(center + horizon, if visual == auto {
-            block(
-              width: 100%,
-              height: 100%,
-              fill: pal.cover_slot,
-              stroke: (paint: pal.cover_slot_border, thickness: 0.9pt, dash: "dashed"),
-              inset: 18pt,
-              align(center + horizon, _mono(
-                self.store.mono-font,
-                sizes.chrome * 0.95,
-                pal.cover_slot_text,
-                "Optional Cover Graphic",
-                weight: "normal",
-                style: "italic",
-              )),
-            )
-          } else {
-            visual
-          })),
-        )
-      } else {
-        block(width: 82%)[#left-block]
-      }
+
+      // Shift main stack down gently when a top logo is present so it never crowds the logo.
+      let top-pad = if rendered-logo != none and (logo-align == top + left or logo-align == top + right or logo-align == top + center) {
+        44pt
+      } else { 0pt }
+
+      set align(left + horizon)
+      block(width: 100%, inset: (top: top-pad))[
+        #if has-visual {
+          grid(
+            columns: (1.56fr, 1fr),
+            column-gutter: 42pt,
+            align: (left + horizon, center + horizon),
+            left-block,
+            block(width: 100%, height: if top-pad > 0pt { 334pt } else { 374pt }, align(center + horizon, if visual == auto {
+              block(
+                width: 100%,
+                height: 100%,
+                fill: pal.cover_slot,
+                stroke: (paint: pal.cover_slot_border, thickness: 0.9pt, dash: "dashed"),
+                inset: 18pt,
+                align(center + horizon, _mono(
+                  self.store.mono-font,
+                  sizes.chrome * 0.95,
+                  pal.cover_slot_text,
+                  "Optional Cover Graphic",
+                  weight: "normal",
+                  style: "italic",
+                )),
+              )
+            } else {
+              visual
+            })),
+          )
+        } else {
+          block(width: 90%)[#left-block]
+        }
+      ]
     },
   )
 })
@@ -270,6 +335,7 @@
 #let hkust-focus-slide(kicker: none, body) = touying-slide-wrapper(self => {
   let pal = self.store.palette
   let sizes = self.store.sizes
+  let is-zh = self.store.at("lang", default: "en") == "zh"
   touying-slide(
     self: self,
     config: utils.merge-dicts(
@@ -288,8 +354,8 @@
           #_mono(self.store.mono-font, sizes.chrome * 0.88, pal.gold_light, kicker, tracking: 0.08em)
           #v(14pt)
         ]
-        #set par(leading: 0.56em)
-        #text(size: sizes.xlarge * 1.05, weight: "bold", fill: pal.white)[#body]
+        #set par(leading: if is-zh { 0.68em } else { 0.56em })
+        #text(size: sizes.xlarge * (if is-zh { 0.98 } else { 1.05 }), weight: "bold", fill: pal.white)[#body]
       ]
     },
   )
@@ -299,10 +365,10 @@
 // `takeaways`: array of (title, body) or (title, body, color) records.
 #let hkust-closing-slide(
   takeaways: (),
-  kicker: [CONCLUSION],
-  title: [Summary & Takeaways],
-  thanks-kicker: [QUESTIONS & DISCUSSION],
-  thanks-title: [Thank You],
+  kicker: auto,
+  title: auto,
+  thanks-kicker: auto,
+  thanks-title: auto,
   contact: none,
   accent-cycle: none,
   panel-height: 382pt,
@@ -310,6 +376,11 @@
 ) = touying-slide-wrapper(self => {
   let pal = self.store.palette
   let sizes = self.store.sizes
+  let is-zh = self.store.at("lang", default: "en") == "zh"
+  let resolved-kicker = if kicker != auto { kicker } else if is-zh { [总结与展望] } else { [CONCLUSION] }
+  let resolved-title = if title != auto { title } else if is-zh { [总结与核心结论] } else { [Summary & Takeaways] }
+  let resolved-tkicker = if thanks-kicker != auto { thanks-kicker } else if is-zh { [交流与讨论] } else { [QUESTIONS & DISCUSSION] }
+  let resolved-ttitle = if thanks-title != auto { thanks-title } else if is-zh { [感谢聆听] } else { [Thank You] }
   let cycle = if accent-cycle != none { accent-cycle } else { (pal.teal, pal.coral, pal.sage, pal.indigo) }
   let n = calc.max(takeaways.len(), 1)
   let card-gap = if n <= 3 { 18pt } else { 12pt }
@@ -333,7 +404,7 @@
           spacing: 7pt,
           text(size: sizes.normal * 0.80, weight: "bold", fill: pal.ink)[#item.at(0)],
           {
-            set par(leading: 0.68em)
+            set par(leading: if is-zh { 0.78em } else { 0.68em })
             text(size: sizes.caption * 0.92, fill: pal.text_soft)[#item.at(1)]
           },
         ),
@@ -342,15 +413,15 @@
   }))
   let right-panel = block(width: 100%, height: panel-height, fill: pal.navy, inset: 0pt, clip: true)[
     #rect(width: 100%, height: 6pt, fill: pal.gold_light, stroke: none)
-    #block(inset: (x: 28pt, top: 28pt, bottom: 20pt), width: 100%)[
-      #_mono(self.store.mono-font, sizes.chrome * 0.86, pal.gold_light, thanks-kicker, tracking: 0.06em)
-      #v(12pt)
-      #text(size: sizes.xlarge * 1.06, weight: "bold", fill: pal.white)[#thanks-title]
-      #v(16pt)
+    #block(inset: (x: 26pt, top: 24pt, bottom: 18pt), width: 100%)[
+      #_mono(self.store.mono-font, sizes.chrome * 0.86, pal.gold_light, resolved-tkicker, tracking: 0.06em)
+      #v(10pt)
+      #text(size: sizes.xlarge * (if is-zh { 1.0 } else { 1.06 }), weight: "bold", fill: pal.white)[#resolved-ttitle]
+      #v(14pt)
       #line(length: 100%, stroke: 0.9pt + pal.navy_mid)
-      #v(16pt)
+      #v(14pt)
       #{
-        set par(leading: 0.68em)
+        set par(leading: if is-zh { 0.70em } else { 0.66em })
         text(size: sizes.caption * 0.93, fill: pal.cover_sub)[#contact]
       }
     ]
@@ -359,7 +430,7 @@
     self: self,
     config: utils.merge-dicts(
       config-page(
-        header: make-header(title: title, kicker: kicker),
+        header: make-header(title: resolved-title, kicker: resolved-kicker),
         footer: make-footer(),
       ),
       config,

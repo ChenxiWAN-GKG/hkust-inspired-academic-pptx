@@ -74,9 +74,11 @@ Everything else from `/write-slides` and `sci-brain-slides` (`#pause`, `config-i
 ))
 
 // Special slides stored in a dict must be called with parentheses in Typst 0.15:
+// `visual: none` by default (uncluttered cover); `deck.amat-logo` embeds the
+// HKUST(GZ) Advanced Materials Thrust reversed logo at top-left (or pass `logo: none`).
 #(deck.title-slide)(
-  visual: image("figures/cover.svg", width: 100%, height: 100%, fit: "contain"),
-  kicker: [HKUST(GZ)  ·  SEMINAR],
+  logo: deck.amat-logo,
+  kicker: [INVITED SEMINAR],
 )
 
 // Contents without a redundant preceding section divider:
@@ -132,7 +134,7 @@ Page geometry lives in `lib.typ` (`width: 960pt, height: 540pt`,
 
 | PPTX slide | Function | Key arguments |
 |---|---|---|
-| 1 Cover | `(deck.title-slide)` | `visual: auto` (content, `none`, or `auto`), `kicker:`, `extra:` |
+| 1 Cover | `(deck.title-slide)` | `visual: none` (default uncluttered, or `image(...)` / `auto`), `logo:`, `logo-align: top + left`, `logo-box: false`, `kicker:`, `extra:` |
 | 2 Contents | `outline_cards` | `items: auto` or `(title, sub[, color])` tuples, `accent-cycle:`, `size:`, `row-height: auto` |
 | 3 Section break | `= Section` | Automatic `01`, `02`, … numbering; optional body line becomes subtitle |
 | 4 Layout A | `visual_a` | `bullets:`, `takeaway:`, `fig:`, `caption:`, `ratio:`, `accent:`, `fig-height: 384pt`, `takeaway-height: 86pt` |
@@ -170,6 +172,13 @@ Checked against the HKUST Brand Guidelines (December 2025): English body copy sp
 **Muli / Mulish** (fallback Arial) and Chinese specifies **黑體** (Simplified:
 **思源黑体 / Noto Sans SC** or Apple **PingFang SC** / **Heiti SC**; Hong Kong
 Traditional: **PingFang HK** / **Heiti TC** / **LiHei Pro**).
+
+Setting `lang: "zh"` automatically optimizes Chinese typesetting: generous CJK line
+leading (`0.80em`), automatic removal of extra spaces after full-width punctuation
+(`：` in bullet leads), non-italic Chinese footer citations and pull-quotes, and
+localized default labels (`核心要点`, `核心结论`, `主要观测`, `关键洞见`, `三大核心维度`,
+`总结与核心结论`, `感谢聆听`). See [`slides/hkust-showcase-zh/`](../slides/hkust-showcase-zh/)
+for a complete 17-page Chinese showcase deck.
 
 Both OFL-licensed brand fonts are bundled in `fonts/`:
 - `fonts/mulish/Mulish[wght].ttf` & `Mulish-Italic[wght].ttf` → `font: "Mulish"`
