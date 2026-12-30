@@ -97,6 +97,20 @@ uv run --with python-pptx python scripts/build_template.py
 - **macOS (PowerPoint / Keynote)**: Uses native `Helvetica Neue` + `Menlo` with zero extra installs.
 - **Windows / Linux**: Smoothly falls back to `Arial` + `Consolas` (or substitute with open-source `Inter` / `IBM Plex Sans` + `JetBrains Mono`).
 
+## Typst + Touying Theme & `/hkust-slides` Skill
+
+This repository also includes a 1:1 Typst + Touying port built on [`@preview/sci-brain-slides`](https://github.com/GiggleLiu/sci-brain-slides) with exact `960 × 540 pt` geometry, zero-miter cards, booktabs tables, `#pause` reveals, and CJK / bundled brand font (`Mulish` + `Noto Sans SC`) support:
+
+- **Theme source**: [`hkust-typst/`](hkust-typst/) ([documentation](hkust-typst/README.md))
+- **English 17-page showcase**: [`slides/hkust-showcase/main.typ`](slides/hkust-showcase/main.typ) → [`main.pdf`](slides/hkust-showcase/main.pdf)
+- **Chinese 17-page showcase**: [`slides/hkust-showcase-zh/main.typ`](slides/hkust-showcase-zh/main.typ) → [`main.pdf`](slides/hkust-showcase-zh/main.pdf)
+- **Agent skill**: [`skills/hkust-slides/SKILL.md`](skills/hkust-slides/SKILL.md) (packaged as [`skills/hkust-slides.skill`](skills/hkust-slides.skill)), designed to compose cleanly with `/write-slides`
+
+```bash
+typst compile slides/hkust-showcase/main.typ slides/hkust-showcase/main.pdf \
+  --root . --input text-size=20
+```
+
 ## License
 
 Released under the [MIT License](LICENSE) — free to use, modify, and share for academic and personal presentations.
