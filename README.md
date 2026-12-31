@@ -45,7 +45,7 @@
     <td width="33.3%" align="center" valign="top">
       <br />
       <strong>AI Agent Skill</strong><br />
-      <sub>Claude Code · Antigravity · Cursor</sub><br /><br />
+      <sub>Universal Agent Skill</sub><br /><br />
       Drop-in <code>/hkust-slides</code> workflow with checkbox-locked outlines and visual checks.<br /><br />
       <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/hkust-slides.skill">
         <img src="assets/buttons/btn-skill.svg" width="228" alt="Download .skill (9 KB)" />
