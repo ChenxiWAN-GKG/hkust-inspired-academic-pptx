@@ -67,7 +67,7 @@ Five figure-first layouts pairing clean 300-DPI vector plots with structured tak
 
 // 05 Visual Layout A — with minimal bottom-left citation footer.
 == Layout A connects three observations to one takeaway
-#cite-footer[Ref: Author et al., Nature 2025, 630, 123–129.]
+#cite-footer[Reference: Author et al., Journal (Year).]
 #visual_a(
   bullets: (
     ("Key point 1:", "Each curve is averaged over 20 independent seeds."),
@@ -80,7 +80,7 @@ Five figure-first layouts pairing clean 300-DPI vector plots with structured tak
 
 // 06 Visual Layout B.
 == Layout B pairs a hero plot with two side callouts
-#cite-footer[Source: Benchmark suite v3 (n = 1,280).]
+#cite-footer[Source: Benchmark dataset / experiment note.]
 #visual_b(
   fig: image("figures/hero_result.svg", width: 100%, height: 100%, fit: "contain"),
   observation: [Error falls by *38%* at horizon 10 across all 20 seeds.\ \ Median IQR stays within ±0.03 across every test fold.],
@@ -134,14 +134,14 @@ Five figure-first layouts pairing clean 300-DPI vector plots with structured tak
 = Theory & Conceptual Diagrams
 Vector CeTZ schematics, color-coded equation anatomy, and semantic theorem blocks.
 
-// 12 CeTZ Conceptual Diagram + Physical Intuition
-== Low-rank spectral projection decouples stiff modes from bulk noise
+// 12 CeTZ Conceptual Diagram + Intuition (generic domain-free schematic)
+== Three-stage conceptual schematic built natively in CeTZ
 #align(center, canvas(length: 1.03cm, {
   import draw: *
 
-  // Stage 1: Anisotropic Ellipses (Cerulean)
+  // Stage 1: Input (Cerulean)
   rect((0, 0), (8.5, 5.2), radius: 0.16, fill: pal.cerulean_pale, stroke: 0.95pt + pal.cerulean)
-  content((4.25, 4.65), text(size: 13pt, weight: "bold", fill: pal.cerulean)[1 · Anisotropic Space $x in RR^d$])
+  content((4.25, 4.65), text(size: 13pt, weight: "bold", fill: pal.cerulean)[1 · Stage A (Input)])
   group({
     translate((4.25, 2.45))
     rotate(22deg)
@@ -150,29 +150,29 @@ Vector CeTZ schematics, color-coded equation anatomy, and semantic theorem block
     circle((0, 0), radius: (0.85, 0.22), stroke: 1.15pt + pal.navy, fill: pal.navy_pale)
     line((-2.9, 0), (2.9, 0), stroke: (paint: pal.terracotta, thickness: 1.1pt, dash: "dashed"))
   })
-  content((4.25, 0.62), text(size: 11.2pt, fill: pal.muted)[Stiff modes trap naive steps ($kappa ~ d^2$)])
+  content((4.25, 0.62), text(size: 11.2pt, fill: pal.muted)[Initial state or input space])
 
   // Arrow 1 -> 2
   line((8.8, 2.6), (10.35, 2.6), stroke: 1.8pt + pal.navy, mark: (end: "stealth", fill: pal.navy))
 
-  // Stage 2: Spectral Operator Box (Navy)
+  // Stage 2: Core Mechanism (Navy)
   rect((10.65, 0), (19.15, 5.2), radius: 0.16, fill: pal.navy_pale, stroke: 1.05pt + pal.navy)
-  content((14.9, 4.65), text(size: 13pt, weight: "bold", fill: pal.navy)[2 · Spectral Operator $P_r^(-1)$])
-  content((14.9, 3.20), text(size: 14.5pt, fill: pal.ink)[$ P_r = U_r Lambda_r U_r^top + lambda_(r+1) I_perp $])
+  content((14.9, 4.65), text(size: 13pt, weight: "bold", fill: pal.navy)[2 · Stage B (Mechanism)])
+  content((14.9, 3.22), text(size: 14pt, fill: pal.ink)[$ "Operator / Mapping" $])
   let heights = (1.40, 1.02, 0.66, 0.30, 0.23, 0.19, 0.17)
   for (i, bh) in heights.enumerate() {
     let bx = 12.15 + i * 0.82
     let col = if i < 3 { pal.navy } else { pal.faint.lighten(30%) }
     rect((bx, 1.02), (bx + 0.50, 1.02 + bh), fill: col, stroke: none)
   }
-  content((14.9, 0.62), text(size: 11.2pt, fill: pal.muted)[Top-$r$ modes exact · bulk regularized])
+  content((14.9, 0.62), text(size: 11.2pt, fill: pal.muted)[Core transformation or filtering])
 
   // Arrow 2 -> 3
   line((19.45, 2.6), (21.0, 2.6), stroke: 1.8pt + pal.navy, mark: (end: "stealth", fill: pal.navy))
 
-  // Stage 3: Isotropic Reduced Manifold (Terracotta)
+  // Stage 3: Output (Terracotta)
   rect((21.3, 0), (29.8, 5.2), radius: 0.16, fill: pal.terracotta_pale, stroke: 0.95pt + pal.terracotta)
-  content((25.55, 4.65), text(size: 13pt, weight: "bold", fill: pal.terracotta)[3 · Reduced Manifold $tilde(x) = P_r^(-1\/2) x$])
+  content((25.55, 4.65), text(size: 13pt, weight: "bold", fill: pal.terracotta)[3 · Stage C (Output)])
   group({
     translate((25.55, 2.50))
     circle((0, 0), radius: 1.42, stroke: 0.95pt + pal.terracotta.lighten(25%), fill: none)
@@ -180,64 +180,64 @@ Vector CeTZ schematics, color-coded equation anatomy, and semantic theorem block
     circle((0, 0), radius: 0.45, stroke: 1.15pt + pal.terracotta, fill: pal.white)
     line((-1.15, -0.62), (0.0, 0.0), stroke: 1.6pt + pal.navy, mark: (end: "stealth", fill: pal.navy))
   })
-  content((25.55, 0.62), text(size: 11.2pt, fill: pal.muted)[Isotropic geometry ($kappa = cal(O)(1)$)])
+  content((25.55, 0.62), text(size: 11.2pt, fill: pal.muted)[Structured output or target property])
 }))
 #v(18pt)
 #grid(
   columns: (1fr, 1fr),
   column-gutter: 22pt,
-  intuition_box(title: [Geometric Intuition], height: 142pt)[
-    Standard samplers are bottlenecked by the stiffest curvature direction. Rescaling the top-$r$ eigenspaces makes level sets nearly spherical so steps traverse the slow manifold directly.
+  intuition_box(title: [Conceptual Intuition], height: 142pt)[
+    Use a warm gold highlight block to translate the schematic above into one or two plain-language sentences that any audience member can follow immediately.
   ],
-  theory_box([Why Rank-$r$ Suffices], [
-    Empirical Hessian spectra decay rapidly ($lambda_k ~ k^(-2)$); retaining only $r approx 16$ modes eliminates $> 90%$ of estimator variance at $cal(O)(d r)$ cost per step.
+  theory_box([Key Consequence], [
+    Use a cool cerulean block to state the structural, physical, or quantitative consequence that follows directly from the mechanism illustrated above.
   ], kind: "cerulean", height: 142pt),
 )
 
-// 13 Equation Anatomy
-== Decomposing the preconditioned variance bound term by term
+// 13 Equation Anatomy (generic placeholder — math font set globally via `setup-hkust`)
+== Decomposing a key equation term by term with color coding
 #v(6pt)
 #equation_anatomy(
-  $ op("Var")[hat(theta)_N] <= #eq_term(kind: "cerulean")[$kappa(P_r^(-1) H)$] dot #eq_term(kind: "gold", pad-y: 0.50em, baseline: 34%)[$frac(sigma_0^2, N)$] + #eq_term(kind: "terracotta")[$cal(O)(N^(-3\/2))$] $,
+  $ "Equation" = #eq_term(kind: "cerulean")[$"Term 1"$] + #eq_term(kind: "gold")[$"Term 2"$] + #eq_term(kind: "terracotta")[$"Term 3"$] $,
   (
     (
-      "Effective Condition Number",
-      [Measures residual anisotropy after preconditioning. Collapses from $cal(O)(d^2)$ to $cal(O)(1)$ once $P_r$ captures the leading $r$ modes.],
+      "Term 1 · Primary Component",
+      [Explain the physical meaning, origin, or leading role of the first highlighted term in your governing equation.],
       "cerulean",
     ),
     (
-      "Baseline Monte Carlo Rate",
-      [Intrinsic observation noise $sigma_0^2$ divided by budget $N$. Sets the irreducible parametric convergence floor of any unbiased estimator.],
+      "Term 2 · Coupling / Scaling Term",
+      [Explain how the second highlighted term modulates, couples, or scales the overall behavior of the system.],
       "gold",
     ),
     (
-      "Higher-Order Curvature Bias",
-      [Subleading finite-sample remainder from nonlinear manifold curvature; vanishes rapidly once $N > 10^3$.],
+      "Term 3 · Residual / Boundary Term",
+      [Explain the correction, constraint, or higher-order contribution highlighted in terracotta.],
       "terracotta",
     ),
   ),
   card-height: 186pt,
 )
 
-// 14 Formal Theory Blocks (Definition + Theorem + Practical Intuition)
-== Spectral contraction holds under mild Lipschitz and gap conditions
+// 14 Formal Theory Blocks (generic Definition + Theorem + Intuition placeholders)
+== Structured theory slide with Definition, Theorem, and Intuition
 #grid(
   columns: (1fr, 1fr),
   column-gutter: 22pt,
-  definition_box(number: "1", title: [Rank-$r$ Preconditioner], height: 204pt)[
-    Given the empirical Hessian $H$ at a pilot state, define
-    $ P_r = U_r Lambda_r U_r^top + lambda_(r+1)(I - U_r U_r^top) $
-    where $(U_r, Lambda_r)$ are the top-$r$ eigenpairs of $H$.
+  definition_box(number: "1", title: [Core Definition], height: 204pt)[
+    Introduce the key object, notation, or problem setting concisely here:
+    $ "Formula / Expression Placeholder" $
+    Add one brief line defining the symbols or domain above.
   ],
-  theorem_box(number: "1", title: [Variance Contraction], height: 204pt)[
-    If $nabla f$ is $L$-Lipschitz and $lambda_(r+1) \/ lambda_min <= c_0$, then
-    $ op("Var")[hat(theta)_N] <= frac(c_0 sigma_0^2, N) + cal(O)(N^(-3\/2)) $
-    independently of the ambient dimension $d$.
+  theorem_box(number: "1", title: [Main Theorem / Result], height: 204pt)[
+    State the principal theoretical guarantee, identity, or scaling law here:
+    $ "Governing Relation Placeholder" $
+    Specify the regime of validity or key assumptions concisely.
   ],
 )
 #v(14pt)
 #intuition_box(title: [Takeaway & Practical Scope], height: 136pt)[
-  You never invert a $d times d$ matrix explicitly: by the Woodbury identity, applying $P_r^(-1)$ costs only $cal(O)(d r)$ per iteration — making dimension-free variance contraction practical in real scientific workloads.
+  Use a full-width warm parchment block to summarize what the formal result implies in practice — why it matters and where its assumptions apply.
 ]
 
 // 15 Section Break 03

@@ -241,7 +241,9 @@ version in `hkust-typst/lib.typ`):
   Keep titles **one line** (≤ ~60 Latin chars or ≤ ~20 Chinese chars) and state the
   slide's claim rather than a generic topic label.
 - Add `#cite-footer[Author et al., Venue Year.]` at the top of a `==` slide for a
-  quiet bottom-left citation (automatically resets on the next slide).
+  quiet bottom-left citation (automatically resets on the next slide). If a
+  talk also includes a full bibliography slide from `$KB/references.bib` (as in
+  `write-slides`), wrap `#bibliography(...)` in `text(size: sizes.caption)[...]`.
 - Use `#hkust-slide(title: [...], kicker: [...], citation: [...])[ ... ]` when a slide
   needs a custom kicker (e.g., `OVERVIEW` on Contents before the first `= Section`).
 
@@ -346,6 +348,7 @@ bug to fix (tighten prose, reduce `fig-height:`/`panel-height:`, or split the sl
    - Figures, equations, and CeTZ illustrations are crisp, legible, unclipped, and aligned.
    - No literal markdown/backtick artifacts (`*bold*`, `` `#pause` ``) from string arguments.
    - Closing navy panel contact/acknowledgments have clean bottom margin (no clipping).
-3. Report the `.typ`, `outline.md`, and `.pdf` paths, resolved
+3. Run `how-to-review-figure` on figure-heavy slides if available.
+4. Report the `.typ`, `outline.md`, and `.pdf` paths, resolved
    `@preview/sci-brain-slides:<version>`, exact compile command, and any unverified steps
    (or remaining `TBD` placeholders).

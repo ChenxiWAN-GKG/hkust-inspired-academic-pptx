@@ -606,46 +606,44 @@ def build_deck(out_path: Path, demo: bool = False) -> None:
     s6 = prs.slides.add_slide(blank)
     add_chrome(
         s6,
-        "Equation Anatomy" if demo else "Layout · Annotated Equation",
-        "Decomposing the preconditioned variance bound term by term"
-        if demo else
+        "Layout · Annotated Equation",
         "Highlight each term of a governing equation with visual clarity",
         6,
     )
 
-    # Display equation built with clean color-highlighted term pills directly on canvas!
+    # Display equation built with clean generic placeholder pills directly on canvas
     eq_y, eq_h = 1.88, 0.92
-    add_text(s6, MX, eq_y, 2.05, eq_h, "Var[ θ̂ₙ ]   ≤",
+    add_text(s6, MX, eq_y, 2.25, eq_h, "Equation  =",
              size=24.0, italic=True, color=INK, font=FONT_SERIF,
              align=PP_ALIGN.RIGHT, valign=MSO_ANCHOR.MIDDLE)
 
     # Term 1 pill (Cerulean)
-    t1_x, t1_w = MX + 2.25, 2.55
+    t1_x, t1_w = MX + 2.45, 2.45
     add_rect(s6, t1_x, eq_y, t1_w, eq_h, fill=TINT_CERULEAN, line=CERULEAN, line_pt=1.1, rounded=True)
-    add_text(s6, t1_x, eq_y, t1_w, eq_h, "κ( P⁻¹ H )",
-             size=24.0, bold=True, italic=True, color=CERULEAN, font=FONT_SERIF,
+    add_text(s6, t1_x, eq_y, t1_w, eq_h, "Term 1",
+             size=23.0, bold=True, italic=True, color=CERULEAN, font=FONT_SERIF,
              align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    add_text(s6, t1_x + t1_w + 0.08, eq_y, 0.42, eq_h, "·",
-             size=26.0, bold=True, color=MUTED, font=FONT_SERIF,
+    add_text(s6, t1_x + t1_w + 0.08, eq_y, 0.48, eq_h, "+",
+             size=24.0, color=MUTED, font=FONT_SERIF,
              align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
     # Term 2 pill (Warm Gold)
-    t2_x, t2_w = t1_x + t1_w + 0.58, 2.15
+    t2_x, t2_w = t1_x + t1_w + 0.64, 2.45
     add_rect(s6, t2_x, eq_y, t2_w, eq_h, fill=TINT_GOLD, line=GOLD, line_pt=1.1, rounded=True)
-    add_text(s6, t2_x, eq_y, t2_w, eq_h, "σ₀² / N",
-             size=24.0, bold=True, italic=True, color=GOLD, font=FONT_SERIF,
+    add_text(s6, t2_x, eq_y, t2_w, eq_h, "Term 2",
+             size=23.0, bold=True, italic=True, color=GOLD, font=FONT_SERIF,
              align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    add_text(s6, t2_x + t2_w + 0.08, eq_y, 0.50, eq_h, "+",
+    add_text(s6, t2_x + t2_w + 0.08, eq_y, 0.48, eq_h, "+",
              size=24.0, color=MUTED, font=FONT_SERIF,
              align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
     # Term 3 pill (Muted Terracotta)
-    t3_x, t3_w = t2_x + t2_w + 0.66, 2.50
+    t3_x, t3_w = t2_x + t2_w + 0.64, 2.45
     add_rect(s6, t3_x, eq_y, t3_w, eq_h, fill=TINT_TERRACOTTA, line=TERRACOTTA, line_pt=1.1, rounded=True)
-    add_text(s6, t3_x, eq_y, t3_w, eq_h, "O( N⁻³/² )",
-             size=24.0, bold=True, italic=True, color=TERRACOTTA, font=FONT_SERIF,
+    add_text(s6, t3_x, eq_y, t3_w, eq_h, "Term 3",
+             size=23.0, bold=True, italic=True, color=TERRACOTTA, font=FONT_SERIF,
              align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
     # Three aligned semantic annotation columns with crisp vertical connectors
@@ -655,14 +653,14 @@ def build_deck(out_path: Path, demo: bool = False) -> None:
     term_centers = [t1_x + t1_w / 2.0, t2_x + t2_w / 2.0, t3_x + t3_w / 2.0]
     anns = [
         (CERULEAN, TINT_CERULEAN,
-         "Effective Condition Number",
-         "Measures residual anisotropy after preconditioning. Drops from O(d²) to O(1) once P captures the top-r modes."),
+         "Term 1 · Primary Component",
+         "Explain the physical meaning, origin, or leading role of the first highlighted term in your equation."),
         (GOLD, TINT_GOLD,
-         "Baseline Monte Carlo Rate",
-         "Intrinsic noise variance σ₀² divided by sample budget N. Sets the irreducible parametric convergence floor."),
+         "Term 2 · Coupling / Scaling Term",
+         "Explain how the second highlighted term modulates, couples, or scales the overall behavior."),
         (TERRACOTTA, TINT_TERRACOTTA,
-         "Higher-Order Curvature Bias",
-         "Subleading finite-sample remainder from nonlinear manifold curvature; vanishes rapidly for N > 10³."),
+         "Term 3 · Residual / Boundary Term",
+         "Explain the correction, constraint, or higher-order contribution highlighted in terracotta."),
     ]
     for i, (acol, atint, atitle, abody) in enumerate(anns):
         ax = MX + i * (aw + agap)
@@ -677,9 +675,7 @@ def build_deck(out_path: Path, demo: bool = False) -> None:
     s7 = prs.slides.add_slide(blank)
     add_chrome(
         s7,
-        "Theoretical Guarantee" if demo else "Layout · Formal Theory",
-        "Spectral contraction holds under mild Lipschitz and gap conditions"
-        if demo else
+        "Layout · Formal Theory",
         "Structured theory slide: Definition, Theorem, and Intuition",
         7,
     )
@@ -688,22 +684,22 @@ def build_deck(out_path: Path, demo: bool = False) -> None:
     # Left: Definition (Cool Mist-Blue)
     add_highlight_block(
         s7, MX, 1.56, hw, 2.84,
-        "Definition 1 · Rank-r Spectral Preconditioner",
-        "Given the empirical Hessian H at a pilot state, define\n\n    P_r  =  U_r Λ_r U_rᵀ  +  λ_(r+1) (I − U_r U_rᵀ)\n\nwhere (U_r, Λ_r) are the top-r eigenpairs of H.",
+        "Definition 1 · Core Definition",
+        "Introduce the key object, notation, or problem setting concisely here:\n\n    Formula / Expression Placeholder\n\nAdd one brief line defining the symbols or domain above.",
         accent=CERULEAN, tint=TINT_CERULEAN, body_size=14.6,
     )
     # Right: Theorem (Ice-Navy)
     add_highlight_block(
         s7, MX + hw + 0.44, 1.56, hw, 2.84,
-        "Theorem 1 · Dimension-Free Variance Contraction",
-        "If ∇f is L-Lipschitz and λ_(r+1) / λ_min ≤ c₀, then the preconditioned estimator satisfies\n\n    Var[ θ̂ₙ ]  ≤  (c₀ · σ₀²) / N  +  O(N⁻³/²)\n\nindependently of the ambient dimension d.",
+        "Theorem 1 · Main Theorem / Result",
+        "State the principal theoretical guarantee, identity, or scaling law here:\n\n    Governing Relation Placeholder\n\nSpecify the regime of validity or key assumptions concisely.",
         accent=NAVY, tint=TINT_NAVY, body_size=14.6,
     )
-    # Bottom: Warm Parchment Physical Intuition
+    # Bottom: Warm Parchment Conceptual Intuition
     add_highlight_block(
         s7, MX, 4.74, CW, 1.84,
         "Takeaway & Practical Scope",
-        "You never need to invert a d × d matrix: by the Woodbury identity, applying P_r⁻¹ costs only O(d·r) per step, making the guarantee directly enforceable in high-dimensional scientific workloads.",
+        "Use a full-width warm parchment block to summarize what the formal result implies in practice — why it matters and where its assumptions apply.",
         accent=GOLD, tint=TINT_GOLD, body_size=15.0,
     )
 
@@ -718,7 +714,7 @@ def build_deck(out_path: Path, demo: bool = False) -> None:
         if demo else
         "Assertion title stating the main takeaway of the figure",
         8,
-        citation="Ref: Author et al., Nature 2026, 634, 112–119.",
+        citation="Reference: Author et al., Journal (Year).",
     )
 
     left_w = 4.48
@@ -961,7 +957,9 @@ def build_deck(out_path: Path, demo: bool = False) -> None:
             r.font.color.rgb = (TERRACOTTA if (is_hl and ci == 1) else (NAVY if (is_hl and ci in (0, 3)) else (INK if ci == 0 else MUTED)))
 
     add_text(s12, MX, 5.94, CW, 0.65,
-             "Notes: Mean ± 1σ over 20 independent runs. Prefer plots (Slides 08–11) for trends; reserve tables for exact reference numbers.",
+             "Notes: Mean ± 1σ over 20 independent runs. Prefer plots (Slides 08–11) for trends; reserve tables for exact reference numbers."
+             if demo else
+             "Notes: Prefer plots (Slides 08–11) for trends; reserve tables for exact reference numbers.",
              size=12.5, italic=True, color=MUTED)
 
     # =========================================================================

@@ -37,6 +37,7 @@
   // from `cjk-font`. Only list installed families (Typst warns on missing names).
   let font-family = if cjk-font != none and type(font) == str { (font, cjk-font) } else { font }
   let mono-family = if cjk-font != none and type(mono-font) == str { (mono-font, cjk-font) } else { mono-font }
+  let math-family = if type(font-family) == array { ("New Computer Modern Math",) + font-family } else { ("New Computer Modern Math", font-family) }
   let hkust-layouts = make-hkust-layouts(pal, scale, mono-family, lang: lang)
   let theme-fn(font: font-family, ..args, body) = {
     set text(font: font, size: scale.normal, fill: pal.text, lang: lang, cjk-latin-spacing: auto)
@@ -48,7 +49,7 @@
       marker: text(font: font-family, fill: pal.cerulean, size: 0.72em)[▪],
     )
     show raw.where(block: false): set text(font: mono-family, size: 0.88em, fill: pal.cerulean_deep)
-    show math.equation: set text(font: "New Computer Modern Math")
+    show math.equation: set text(font: math-family)
     show: touying-slides.with(
       config-page(
         width: 960pt,

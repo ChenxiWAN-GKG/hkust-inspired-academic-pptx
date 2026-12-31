@@ -66,7 +66,7 @@
 
 // 05 版式 A：左要点与结论 + 右图表 + 底部按需文献角标
 == 版式 A 将三项观测证据汇聚为一条核心结论
-#cite-footer[参考文献：Author et al., Nature Materials 2025, 24, 412–419.]
+#cite-footer[参考文献：作者等，期刊名（年份）。]
 #visual_a(
   bullets: (
     ("多组重复验证：", "每条误差曲线均基于 20 组独立随机种子统计平均。"),
@@ -79,7 +79,7 @@
 
 // 06 版式 B：宽幅主图 + 右侧双卡片 + 底部影响栏
 == 版式 B 以宽幅数据主图搭配双侧洞见卡片
-#cite-footer[数据来源：多工况性能基准测试集 v3（n = 1,280）]
+#cite-footer[数据来源：基准测试集 / 实验说明。]
 #visual_b(
   fig: image("../hkust-showcase/figures/hero_result.svg", width: 100%, height: 100%, fit: "contain"),
   observation: [在步长 10 处，误差较基线下降 *38%*。\ \ 全部测试折的四分位距稳定在 ±0.03 以内。],
@@ -135,14 +135,14 @@
 = 理论推导与概念图解
 原生 CeTZ 矢量概念图、公式逐项色块解剖与语义定理高亮体系。
 
-// 12 CeTZ 概念机理图 + 物理直觉
-== 低秩谱投影将刚性模式与体相噪声几何解耦
+// 12 CeTZ 概念机理图 + 物理直觉（纯通用占位版）
+== 基于原生 CeTZ 绘制的三阶段概念机理示意图
 #align(center, canvas(length: 1.03cm, {
   import draw: *
 
-  // 阶段 1：各向异性空间
+  // 阶段 1：输入
   rect((0, 0), (8.5, 5.2), radius: 0.16, fill: pal.cerulean_pale, stroke: 0.95pt + pal.cerulean)
-  content((4.25, 4.65), text(size: 13pt, weight: "bold", fill: pal.cerulean)[1 · 各向异性空间 $x in RR^d$])
+  content((4.25, 4.65), text(size: 13pt, weight: "bold", fill: pal.cerulean)[1 · 阶段一（输入）])
   group({
     translate((4.25, 2.45))
     rotate(22deg)
@@ -151,29 +151,29 @@
     circle((0, 0), radius: (0.85, 0.22), stroke: 1.15pt + pal.navy, fill: pal.navy_pale)
     line((-2.9, 0), (2.9, 0), stroke: (paint: pal.terracotta, thickness: 1.1pt, dash: "dashed"))
   })
-  content((4.25, 0.62), text(size: 11.2pt, fill: pal.muted)[刚性方向限制步长（$kappa ~ d^2$）])
+  content((4.25, 0.62), text(size: 11.2pt, fill: pal.muted)[初始状态或输入表示])
 
   // 箭头 1 -> 2
   line((8.8, 2.6), (10.35, 2.6), stroke: 1.8pt + pal.navy, mark: (end: "stealth", fill: pal.navy))
 
-  // 阶段 2：谱预条件算子
+  // 阶段 2：核心机制
   rect((10.65, 0), (19.15, 5.2), radius: 0.16, fill: pal.navy_pale, stroke: 1.05pt + pal.navy)
-  content((14.9, 4.65), text(size: 13pt, weight: "bold", fill: pal.navy)[2 · 谱预条件算子 $P_r^(-1)$])
-  content((14.9, 3.20), text(size: 14.5pt, fill: pal.ink)[$ P_r = U_r Lambda_r U_r^top + lambda_(r+1) I_perp $])
+  content((14.9, 4.65), text(size: 13pt, weight: "bold", fill: pal.navy)[2 · 阶段二（核心机制）])
+  content((14.9, 3.22), text(size: 14pt, fill: pal.ink)[$ "核心算子 / 映射" $])
   let heights = (1.40, 1.02, 0.66, 0.30, 0.23, 0.19, 0.17)
   for (i, bh) in heights.enumerate() {
     let bx = 12.15 + i * 0.82
     let col = if i < 3 { pal.navy } else { pal.faint.lighten(30%) }
     rect((bx, 1.02), (bx + 0.50, 1.02 + bh), fill: col, stroke: none)
   }
-  content((14.9, 0.62), text(size: 11.2pt, fill: pal.muted)[精确处理前 $r$ 阶主模，体相一致正则])
+  content((14.9, 0.62), text(size: 11.2pt, fill: pal.muted)[关键变换、筛选或耦合步骤])
 
   // 箭头 2 -> 3
   line((19.45, 2.6), (21.0, 2.6), stroke: 1.8pt + pal.navy, mark: (end: "stealth", fill: pal.navy))
 
-  // 阶段 3：各向同性约化流形
+  // 阶段 3：输出
   rect((21.3, 0), (29.8, 5.2), radius: 0.16, fill: pal.terracotta_pale, stroke: 0.95pt + pal.terracotta)
-  content((25.55, 4.65), text(size: 13pt, weight: "bold", fill: pal.terracotta)[3 · 约化流形 $tilde(x) = P_r^(-1\/2) x$])
+  content((25.55, 4.65), text(size: 13pt, weight: "bold", fill: pal.terracotta)[3 · 阶段三（输出）])
   group({
     translate((25.55, 2.50))
     circle((0, 0), radius: 1.42, stroke: 0.95pt + pal.terracotta.lighten(25%), fill: none)
@@ -181,64 +181,64 @@
     circle((0, 0), radius: 0.45, stroke: 1.15pt + pal.terracotta, fill: pal.white)
     line((-1.15, -0.62), (0.0, 0.0), stroke: 1.6pt + pal.navy, mark: (end: "stealth", fill: pal.navy))
   })
-  content((25.55, 0.62), text(size: 11.2pt, fill: pal.muted)[等能面近似球形（$kappa = cal(O)(1)$）])
+  content((25.55, 0.62), text(size: 11.2pt, fill: pal.muted)[约化结果或目标性质])
 }))
 #v(18pt)
 #grid(
   columns: (1fr, 1fr),
   column-gutter: 22pt,
-  intuition_box(title: [几何与物理直觉], height: 142pt)[
-    常规采样器受制于曲率最陡的刚性方向；对前 $r$ 个特征子空间重标度后，能量等值面趋近各向同性球面，使演化步可直接沿慢流形推进。
+  intuition_box(title: [物理 / 概念直觉], height: 142pt)[
+    使用暖金色高亮块，用一两句平实直观的话概括上方示意图的核心思路，方便跨领域听众迅速抓住重点。
   ],
-  theory_box([为何低秩 $r$ 已足够], [
-    经验 Hessian 谱通常按 $lambda_k ~ k^(-2)$ 迅速衰减；仅保留 $r approx 16$ 阶主模即可消除 $90%$ 以上方差，每步开销仅 $cal(O)(d r)$。
+  theory_box([关键推论 / 效果], [
+    使用青蓝色高亮块，总结该机制带来的定量或结构性结果，与上方三阶段流程形成呼应。
   ], kind: "cerulean", height: 142pt),
 )
 
-// 13 公式逐项解剖
-== 逐项解剖预条件估计器的方差上界公式
+// 13 公式逐项解剖（纯通用占位版，全局数学字体由 setup-hkust 统一指定）
+== 使用语义色块对核心公式进行逐项结构拆解
 #v(6pt)
 #equation_anatomy(
-  $ op("Var")[hat(theta)_N] <= #eq_term(kind: "cerulean")[$kappa(P_r^(-1) H)$] dot #eq_term(kind: "gold", pad-y: 0.50em, baseline: 34%)[$frac(sigma_0^2, N)$] + #eq_term(kind: "terracotta")[$cal(O)(N^(-3\/2))$] $,
+  $ "公式" = #eq_term(kind: "cerulean")[$"公式项 1"$] + #eq_term(kind: "gold")[$"公式项 2"$] + #eq_term(kind: "terracotta")[$"公式项 3"$] $,
   (
     (
-      "有效条件数",
-      [刻画预条件后残留的各向异性程度；当 $P_r$ 捕获前 $r$ 阶主模时，从 $cal(O)(d^2)$ 坍缩至 $cal(O)(1)$。],
+      "公式项 1 · 核心主项",
+      [此处简明说明第一处高亮公式项的含义、来源或主导作用。],
       "cerulean",
     ),
     (
-      "蒙特卡洛基线速率",
-      [本征观测噪声 $sigma_0^2$ 与采样预算 $N$ 之比，决定了任意无偏估计器的渐近收敛下界。],
+      "公式项 2 · 耦合 / 缩放项",
+      [此处说明第二处高亮项如何调制、约束或影响整体行为。],
       "gold",
     ),
     (
-      "高阶流形曲率余项",
-      [源于非线性流形局部曲率的有限样本偏差项，在样本量 $N > 10^3$ 后迅速衰减至可忽略。],
+      "公式项 3 · 修正 / 余项",
+      [此处说明第三处高亮项对应的边界条件、修正项或高阶残差。],
       "terracotta",
     ),
   ),
   card-height: 186pt,
 )
 
-// 14 形式化理论块（定义 + 定理 + 工程落点）
-== 在温和 Lipschitz 与谱隙条件下满足维度无关方差收缩
+// 14 形式化理论块（纯通用定义 + 定理 + 直觉占位版）
+== 结构化理论页：定义、定理与核心直觉
 #grid(
   columns: (1fr, 1fr),
   column-gutter: 22pt,
-  definition_box(number: "1", title: [秩-$r$ 谱预条件算子], height: 204pt)[
-    给定试探态处的经验 Hessian 矩阵 $H$，定义
-    $ P_r = U_r Lambda_r U_r^top + lambda_(r+1)(I - U_r U_r^top) $
-    其中 $(U_r, Lambda_r)$ 为 $H$ 的前 $r$ 阶主特征对。
+  definition_box(number: "1", title: [核心定义], height: 204pt)[
+    此处简明陈述研究对象的核心定义、符号约定或问题设定：
+    $ "公式 / 表达式占位" $
+    用一句话补充说明关键符号含义与适用对象。
   ],
-  theorem_box(number: "1", title: [方差收缩定理], height: 204pt)[
-    若 $nabla f$ 满足 $L$-Lipschitz 条件且 $lambda_(r+1) \/ lambda_min <= c_0$，则有
-    $ op("Var")[hat(theta)_N] <= frac(c_0 sigma_0^2, N) + cal(O)(N^(-3\/2)) $
-    其常数完全独立于环境维度 $d$。
+  theorem_box(number: "1", title: [核心定理 / 结论], height: 204pt)[
+    此处陈述主要理论结论、守恒律或标度关系：
+    $ "核心关系式占位" $
+    注明关键假设条件或结论成立的范围。
   ],
 )
 #v(14pt)
-#intuition_box(title: [计算代价与工程落点], height: 136pt)[
-  实际实现中无需显式求逆 $d times d$ 矩阵：借助 Woodbury 恒等式，每次作用 $P_r^(-1)$ 仅需 $cal(O)(d r)$ 线性复杂度，可直接部署于高维材料模拟与在线推理流程。
+#intuition_box(title: [核心直觉与适用范围], height: 136pt)[
+  使用通栏暖金色高亮块，将上方形式化表述提炼为一句直观易懂的物理或工程启示，说明其实际价值与使用边界。
 ]
 
 // 15 章节分隔页 03

@@ -100,13 +100,13 @@ header rule, card height, color token, and typographic proportion matches the PP
 = Theory & Method
 Optional concise transition line shown on the navy section divider.
 
-== Decomposing the variance bound term by term
+== Decomposing a key equation term by term
 #equation_anatomy(
-  $ op("Var")[hat(theta)_N] <= #eq_term(kind: "cerulean")[$kappa(P_r^(-1) H)$] dot #eq_term(kind: "gold")[$frac(sigma_0^2, N)$] + #eq_term(kind: "terracotta")[$cal(O)(N^(-3\/2))$] $,
+  $ "Equation" = #eq_term(kind: "cerulean")[$"Term 1"$] + #eq_term(kind: "gold")[$"Term 2"$] + #eq_term(kind: "terracotta")[$"Term 3"$] $,
   (
-    ("Effective Condition Number", [Measures residual anisotropy after preconditioning.], "cerulean"),
-    ("Baseline Monte Carlo Rate", [Intrinsic noise floor divided by sample budget $N$.], "gold"),
-    ("Curvature Remainder", [Higher-order bias that vanishes rapidly for large $N$.], "terracotta"),
+    ("Term 1 · Primary Component", [Explain the role of the first highlighted term.], "cerulean"),
+    ("Term 2 · Coupling Term", [Explain how the second term scales or couples the system.], "gold"),
+    ("Term 3 · Residual Term", [Explain the boundary or correction contribution.], "terracotta"),
   ),
 )
 ```
