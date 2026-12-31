@@ -29,10 +29,11 @@ typst compile slides/hkust-showcase/main.typ slides/hkust-showcase/main.pdf \
 
 ## Contents of `main.pdf`
 
-19 rendered pages (`960 × 540 pt`) matching the unified 16-slide PPTX template 1:1 in clean,
+20 rendered pages (`960 × 540 pt`) matching the unified 16-slide PPTX template 1:1 in clean,
 domain-agnostic placeholder style: Dark & Light covers (with optional HKUST(GZ) AMAT reversed/dark
-logos), tonal contents cards, navy section dividers, Visual Layouts A–E with single-slot matte
-placeholders (Layout E includes a `#pause` reveal), Conceptual Mechanism & Intuition, Governing
-Equation & Formal Theory (`New Computer Modern Math` + CJK fallback), Three-Column Highlights,
-Four-Part Grid, Process & Timeline, Compact Data Table, Summary & Takeaways, and a navy Focus
-Statement slide.
+logos), unified Navy + Gold contents cards, navy section dividers, Visual Layouts A–E with
+single-slot matte placeholders (Layout E includes a `#pause` reveal), Conceptual Mechanism &
+Intuition, Governing Equation & Formal Theory (`New Computer Modern Math` + CJK fallback),
+Three-Column Highlights, Four-Part Grid, Process & Timeline, Compact Data Table, native
+`sci-brain-slides` compatibility (`spread`, `callout`, `rail_pull`, `stacked_bar`, `stat_row`),
+Summary & Takeaways, and a navy Focus Statement slide.

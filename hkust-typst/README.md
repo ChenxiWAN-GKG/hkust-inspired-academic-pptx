@@ -12,13 +12,17 @@ rather than Typst's smaller `presentation-16-9` (`841.89 × 473.56 pt`). Every m
 header rule, card height, color token, and typographic proportion matches the PPTX
 1:1 while remaining 100% compatible with `sci-brain-slides` and `/write-slides`.
 
-## Design Standards (Editorial Academic Triad)
+## Design Standards (Unified Structure, Distinct Semantics)
 
-- **Strict ≤ 4 colors per slide:** Every slide stays within a single cool structural family
-  (**Deep Navy** `#003366`, **Mid Navy** `#2B5B8A`, **Slate Cerulean** `#2B6287`) paired with
-  restrained warm earth accents (**Warm Ochre Gold** `#B5852A` / `#E0B44C`, **Muted Terracotta**
-  `#A84A32`) on warm alabaster paper (`#FCFCFA`). Multi-item layouts progress tonally within
-  the blue family and reserve terracotta/gold for focal contrast instead of cycling unrelated hues.
+- **Strict ≤ 4 colors per slide — no uneven "3 blues + 1 random color" mixes:**
+  - **Equal-rank structural layouts** (`outline_cards`, `three_highlights`, `quad_grid`,
+    `process_steps`, `closing-slide`) default to unified **Deep Navy** (`#003366`) bars with
+    **Warm Gold** (`#B5852A`) numerals (pass `accent-cycle:` to override).
+  - **Semantic differentiation** (`visual_c`, theory blocks, multi-series plots) uses clearly
+    separated muted academic accents: **Forest Sage** (`#2F6F56`, Definitions), **Deep Navy**
+    (`#003366`, Theorems), **Warm Gold** (`#B5852A`, Intuition), **Slate Cerulean** (`#2B6287`,
+    Observations / Panel A), **Dusty Plum** (`#5D4B7A`, Theme 2 / secondary category), and
+    **Muted Terracotta** (`#A84A32`, Key Insights / Panel B).
 - **Clutter-free minimal footer by default (`footer-style: "minimal"`):** Body slides omit the
   redundant bottom-left running title and hairline, leaving only a quiet page number bottom-right
   plus an optional per-slide citation (`#cite-footer[...]`) bottom-left. Pass

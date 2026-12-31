@@ -134,7 +134,7 @@
 = 理论与结构版式
 概念机理图槽、核心方程展示框架、结构化卡片与经典学术三线表。
 
-// 12 概念机制与直觉示意
+// 12 概念机制与直觉示意（统一深海蓝框架 + 暖金与森林绿高亮块）
 == 概念机制与直觉示意
 #concept_flow(
   (
@@ -142,19 +142,16 @@
       title: [01 · 阶段一],
       visual: visual_slot("示意图 / 图框占位\n（CeTZ 或插图）", height: 74pt),
       body: [简述初始状态、输入条件或研究设定。],
-      kind: "cerulean",
     ),
     (
       title: [02 · 阶段二],
       visual: visual_slot("示意图 / 图框占位\n（CeTZ 或插图）", height: 74pt),
       body: [简述核心作用机制、耦合或变换步骤。],
-      kind: "navy",
     ),
     (
       title: [03 · 阶段三],
       visual: visual_slot("示意图 / 图框占位\n（CeTZ 或插图）", height: 74pt),
       body: [简述最终呈现的目标性质或输出结果。],
-      kind: "terracotta",
     ),
   ),
   stage-height: 196pt,
@@ -168,7 +165,7 @@
   ],
   theory_box([关键推论], [
     用一句简明的话总结该机制直接带来的定量或结构性结果。
-  ], kind: "cerulean", height: 148pt),
+  ], kind: "sage", height: 148pt),
 )
 
 // 13 核心方程与理论框架
@@ -247,7 +244,42 @@
   注：展示趋势变化时优先使用图表（版式 A–E），仅在需要精确数值对比时使用紧凑三线表。
 ], accent: pal.hairline, fill: pal.matte, height: 52pt)
 
-// 18 总结与核心结论
+// 18 sci-brain 原生布局与组件中文兼容展示
+== sci-brain 原生布局与组件自动适配中文风格
+#spread(
+  [
+    #callout([核心定义], [
+      幻灯片主题由*统一色板*、*字号阶梯*与*页眉页脚版式*组成，所有 sci-brain 组件均自动读取 `deck.palette`。
+    ], kind: "info")
+    #v(16pt)
+    #rail_pull[一套色板统一图表、公式、卡片与标题。]
+    #v(18pt)
+    #stacked_bar(
+      [典型单页视觉面积分配],
+      (label: [核心图表], pct: 58, color: pal.navy),
+      (label: [结构要点], pct: 28, color: pal.sage),
+      (label: [提炼结论], pct: 14, color: pal.terracotta),
+      height: 22pt,
+    )
+  ],
+  [
+    #callout([统一与区分并重], [
+      同级结构页统一使用深蓝与暖金；需要语义区分时以森林绿、学术紫、青蓝与赤陶清晰分层。
+    ], kind: "primary")
+    #v(16pt)
+    #callout([无缝工具链兼容], [
+      `spread`、`stat_row`、`data_table`、`theorem` 与 `#pause` 均可与 `/hkust-slides` 直接协同。
+    ], kind: "success")
+    #v(18pt)
+    #stat_row(
+      (value: [≤ 4], label: [单页配色上限]),
+      (value: [1:1], label: [PPTX 画布比例]),
+    )
+  ],
+  ratio: (1.25fr, 1fr),
+)
+
+// 19 总结与核心结论
 #(deck.closing-slide)(
   takeaways: (
     ("核心结论一", [用一句简洁的话突出最首要的研究结果或核心信息。]),

@@ -429,8 +429,9 @@
   )
 })
 
-// Summary & Thank-You closing slide (PPTX slide 13).
+// Summary & Thank-You closing slide (PPTX closing slide).
 // `takeaways`: array of (title, body) or (title, body, color) records.
+// Defaults to unified Navy bars + Gold numerals matching the dark closing panel.
 #let hkust-closing-slide(
   takeaways: (),
   kicker: auto,
@@ -439,6 +440,7 @@
   thanks-title: auto,
   contact: none,
   accent-cycle: none,
+  num-color: auto,
   panel-height: 382pt,
   config: (:),
 ) = touying-slide-wrapper(self => {
@@ -449,13 +451,13 @@
   let resolved-title = if title != auto { title } else if is-zh { [总结与核心结论] } else { [Summary & Takeaways] }
   let resolved-tkicker = if thanks-kicker != auto { thanks-kicker } else if is-zh { [交流与讨论] } else { [QUESTIONS & DISCUSSION] }
   let resolved-ttitle = if thanks-title != auto { thanks-title } else if is-zh { [感谢聆听] } else { [Thank You] }
-  // Strict <=4-color discipline: cool progression (Navy -> Cerulean) + single warm highlight (Terracotta)
-  let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy, pal.cerulean, pal.terracotta, pal.gold) }
+  let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy,) }
   let n = calc.max(takeaways.len(), 1)
   let card-gap = if n <= 3 { 18pt } else { 12pt }
   let card-h = (panel-height - (n - 1) * card-gap) / n
   let cards = stack(dir: ttb, spacing: card-gap, ..takeaways.enumerate().map(((i, item)) => {
     let c = if item.len() >= 3 { item.at(2) } else { cycle.at(calc.rem(i, cycle.len())) }
+    let nc = if num-color != auto { num-color } else if accent-cycle != none or item.len() >= 3 { c } else { pal.gold }
     _left-bar-card(
       fill: pal.paper_bg,
       line-color: pal.hairline,
@@ -467,7 +469,7 @@
         columns: (auto, 1fr),
         column-gutter: 16pt,
         align: (left + top, left + top),
-        _mono(self.store.mono-font, sizes.large * 0.92, c, numbering("01", i + 1)),
+        _mono(self.store.mono-font, sizes.large * 0.92, nc, numbering("01", i + 1)),
         stack(
           dir: ttb,
           spacing: 7pt,

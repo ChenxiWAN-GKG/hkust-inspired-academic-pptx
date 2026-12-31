@@ -28,20 +28,25 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "template" / "HKUST_Inspired_Academic_Template.pptx"
 
 # =============================================================================
-# Editorial Academic Triad Palette (Synced 1:1 with Typst & Matplotlib)
-# Strict <= 4 colors per slide
+# Unified HKUST-Inspired Academic Palette (Synced 1:1 with Typst & Matplotlib)
+# Equal-rank structural cards -> Unified Navy + Gold
+# Semantic differentiation    -> Distinct Cerulean / Sage / Plum / Terracotta / Gold
 # =============================================================================
 NAVY            = RGBColor(0x00, 0x33, 0x66)
 NAVY_MID        = RGBColor(0x2B, 0x5B, 0x8A)
-CERULEAN        = RGBColor(0x2B, 0x62, 0x87)
-
 GOLD_LIGHT      = RGBColor(0xE0, 0xB4, 0x4C)   # Luminous gold on dark navy
 GOLD            = RGBColor(0xB5, 0x85, 0x2A)   # Warm ochre gold on light paper
-TERRACOTTA      = RGBColor(0xA8, 0x4A, 0x32)   # Muted terracotta focal highlight
+
+CERULEAN        = RGBColor(0x2B, 0x62, 0x87)   # Steel-blue (observations, Panel A)
+SAGE            = RGBColor(0x2F, 0x6F, 0x56)   # Muted forest green (definitions, consequence)
+PLUM            = RGBColor(0x5D, 0x4B, 0x7A)   # Muted academic violet (distinct secondary theme)
+TERRACOTTA      = RGBColor(0xA8, 0x4A, 0x32)   # Muted terracotta (insights, takeaways, Panel B)
 
 # Soft 8% semantic tints
 TINT_NAVY       = RGBColor(0xED, 0xF2, 0xF7)
 TINT_CERULEAN   = RGBColor(0xEA, 0xF3, 0xF8)
+TINT_SAGE       = RGBColor(0xED, 0xF5, 0xF1)
+TINT_PLUM       = RGBColor(0xF2, 0xEF, 0xF6)
 TINT_GOLD       = RGBColor(0xFA, 0xF4, 0xE6)
 TINT_TERRACOTTA = RGBColor(0xF9, 0xEE, 0xEC)
 
@@ -361,22 +366,22 @@ def build_template() -> None:
                     dark=False)
 
     # =========================================================================
-    # SLIDE 3: CONTENTS (Strict <= 4-color tonal cool + warm gold capstone)
+    # SLIDE 3: CONTENTS (Unified Navy bar + Gold numerals — zero uneven rainbow)
     # =========================================================================
     s3 = prs.slides.add_slide(blank)
     add_chrome(s3, "Overview", "Contents", 3)
 
     sections = [
-        ("01", "Background & Motivation", "Context, central question, and objectives", NAVY),
-        ("02", "Approach & Framework", "Methodology, design, or theoretical foundation", CERULEAN),
-        ("03", "Key Results", "Main findings, comparisons, and analysis", NAVY_MID),
-        ("04", "Discussion & Conclusion", "Implications, limitations, and future outlook", GOLD),
+        ("01", "Background & Motivation", "Context, central question, and objectives"),
+        ("02", "Approach & Framework", "Methodology, design, or theoretical foundation"),
+        ("03", "Key Results", "Main findings, comparisons, and analysis"),
+        ("04", "Discussion & Conclusion", "Implications, limitations, and future outlook"),
     ]
     sy = 1.62
-    for num, title, sub, col in sections:
+    for num, title, sub in sections:
         add_rect(s3, 0.62, sy, 12.09, 1.08, fill=WHITE, line=BORDER, line_pt=0.9)
-        add_rect(s3, 0.62, sy, 0.07, 1.08, fill=col)
-        add_text(s3, 0.96, sy, 0.85, 1.08, num, size=24.0, bold=True, color=col,
+        add_rect(s3, 0.62, sy, 0.07, 1.08, fill=NAVY)
+        add_text(s3, 0.96, sy, 0.85, 1.08, num, size=24.0, bold=True, color=GOLD,
                  font=FONT_MONO, valign=MSO_ANCHOR.MIDDLE)
         add_text(s3, 1.96, sy + 0.16, 10.2, 0.38, title, size=17.5, bold=True, color=INK)
         add_text(s3, 1.96, sy + 0.58, 10.2, 0.34, sub, size=13.0, color=MUTED)
@@ -466,8 +471,8 @@ def build_template() -> None:
              size=9.8, bold=True, color=GOLD, font=FONT_MONO)
 
     groups = [
-        ("1. First Theme", "Concise 2–3 line interpretation of the first highlighted region or mechanism.", NAVY),
-        ("2. Second Theme", "Concise 2–3 line interpretation of the second group, gap, or interaction.", CERULEAN),
+        ("1. First Theme", "Concise 2–3 line interpretation of the first highlighted region or mechanism.", CERULEAN),
+        ("2. Second Theme", "Concise 2–3 line interpretation of the second group, gap, or interaction.", PLUM),
         ("3. Third Theme", "Concise 2–3 line interpretation of the third practical or scientific dimension.", TERRACOTTA),
     ]
     gy = 1.78
@@ -520,26 +525,23 @@ def build_template() -> None:
     ], size=12.6, bullet_color=TERRACOTTA, space_after=8)
 
     # =========================================================================
-    # SLIDE 10: CONCEPTUAL MECHANISM & INTUITION (3-Stage Schematic + Callouts)
+    # SLIDE 10: CONCEPTUAL MECHANISM & INTUITION (Unified Navy stages + Gold/Sage callouts)
     # =========================================================================
     s10 = prs.slides.add_slide(blank)
     add_chrome(s10, "Conceptual Diagram", "Conceptual Mechanism & Intuition", 10)
 
     sw_c, sgap_c = 3.65, 0.57
     stages = [
-        ("01 · STAGE ONE", CERULEAN, TINT_CERULEAN,
-         "Brief description of the opening state, input, or setting."),
-        ("02 · STAGE TWO", NAVY, TINT_NAVY,
-         "Brief description of the core mechanism or transformation."),
-        ("03 · STAGE THREE", TERRACOTTA, TINT_TERRACOTTA,
-         "Brief description of the resulting property or outcome."),
+        ("01 · STAGE ONE", "Brief description of the opening state, input, or setting."),
+        ("02 · STAGE TWO", "Brief description of the core mechanism or transformation."),
+        ("03 · STAGE THREE", "Brief description of the resulting property or outcome."),
     ]
-    for i, (stitle, scol, stint, sdesc) in enumerate(stages):
+    for i, (stitle, sdesc) in enumerate(stages):
         sx = 0.62 + i * (sw_c + sgap_c)
-        add_rect(s10, sx, 1.44, sw_c, 3.06, fill=stint, line=BORDER, line_pt=0.9)
-        add_rect(s10, sx, 1.44, sw_c, 0.06, fill=scol)
+        add_rect(s10, sx, 1.44, sw_c, 3.06, fill=WHITE, line=BORDER, line_pt=0.9)
+        add_rect(s10, sx, 1.44, sw_c, 0.06, fill=NAVY)
         add_text(s10, sx + 0.22, 1.64, sw_c - 0.44, 0.28, stitle,
-                 size=10.2, bold=True, color=scol, font=FONT_MONO)
+                 size=10.2, bold=True, color=NAVY, font=FONT_MONO)
         add_visual_slot(s10, sx + 0.22, 2.02, sw_c - 0.44, 1.28,
                         "Schematic / Visual Slot\n(Click once & Delete)")
         add_line(s10, sx + 0.22, 3.44, sx + sw_c - 0.22, 3.44, color=BORDER, pt=0.6)
@@ -560,17 +562,17 @@ def build_template() -> None:
              "One concise sentence capturing the underlying physical or conceptual picture behind the diagram above.",
              size=13.0, color=INK, line_spacing=1.30)
 
-    # Right bottom: Key Consequence (Cool Cerulean tint)
-    add_rect(s10, 6.83, 4.82, bw, 1.98, fill=TINT_CERULEAN, line=BORDER, line_pt=0.9)
-    add_rect(s10, 6.83, 4.82, 0.07, 1.98, fill=CERULEAN)
+    # Right bottom: Key Consequence (Muted Forest Sage tint)
+    add_rect(s10, 6.83, 4.82, bw, 1.98, fill=TINT_SAGE, line=BORDER, line_pt=0.9)
+    add_rect(s10, 6.83, 4.82, 0.07, 1.98, fill=SAGE)
     add_text(s10, 7.09, 5.02, bw - 0.46, 0.26, "KEY CONSEQUENCE",
-             size=9.6, bold=True, color=CERULEAN, font=FONT_MONO)
+             size=9.6, bold=True, color=SAGE, font=FONT_MONO)
     add_text(s10, 7.09, 5.38, bw - 0.46, 1.24,
              "One concise sentence summarizing the quantitative or structural consequence that follows from the mechanism.",
              size=13.0, color=INK, line_spacing=1.30)
 
     # =========================================================================
-    # SLIDE 11: GOVERNING EQUATION & FORMAL THEORY (Consistent v1 Slot Voice)
+    # SLIDE 11: GOVERNING EQUATION & FORMAL THEORY (Distinct Sage / Navy / Gold)
     # =========================================================================
     s11 = prs.slides.add_slide(blank)
     add_chrome(s11, "Theory & Equations", "Governing Equation & Formal Theory", 11)
@@ -584,9 +586,9 @@ def build_template() -> None:
     tw = 3.85
     tgap = 0.27
     theory_cards = [
-        ("DEFINITION 01", "Core Definition", CERULEAN, TINT_CERULEAN,
+        ("DEFINITION 01", "Core Definition", SAGE, TINT_SAGE,
          "Concise statement introducing the primary object, symbol convention, or problem setting."),
-        ("THEOREM 01", "Main Result or Guarantee", NAVY, TINT_NAVY,
+        ("THEOREM 01", "Main Result", NAVY, TINT_NAVY,
          "Concise statement of the key theoretical claim, identity, scaling law, or validity bound."),
         ("INTUITION & SCOPE", "Physical Meaning & Boundaries", GOLD, TINT_GOLD,
          "One clear sentence explaining why the result holds intuitively and where its assumptions apply."),
@@ -604,85 +606,85 @@ def build_template() -> None:
                  size=12.8, color=MUTED, line_spacing=1.32)
 
     # =========================================================================
-    # SLIDE 12: THREE-COLUMN HIGHLIGHTS
+    # SLIDE 12: THREE-COLUMN HIGHLIGHTS (Unified Navy top bar + Gold numerals)
     # =========================================================================
     s12 = prs.slides.add_slide(blank)
     add_chrome(s12, "Structure · 3 Columns", "Three-Column Highlights", 12)
 
     cols = [
-        ("01", "First Heading", NAVY,
+        ("01", "First Heading",
          "Short overview sentence introducing this theme, metric, or contribution.",
          [("Detail A:", "Concise supporting fact or evidence."), ("Detail B:", "Key quantitative or practical takeaway.")]),
-        ("02", "Second Heading", CERULEAN,
+        ("02", "Second Heading",
          "Short overview sentence introducing this theme, metric, or contribution.",
          [("Detail A:", "Concise supporting fact or evidence."), ("Detail B:", "Key quantitative or practical takeaway.")]),
-        ("03", "Third Heading", TERRACOTTA,
+        ("03", "Third Heading",
          "Short overview sentence introducing this theme, metric, or contribution.",
          [("Detail A:", "Concise supporting fact or evidence."), ("Detail B:", "Key quantitative or practical takeaway.")]),
     ]
     cw, cgap = 3.85, 0.27
-    for i, (num, title, col, desc, blts) in enumerate(cols):
+    for i, (num, title, desc, blts) in enumerate(cols):
         cx = 0.62 + i * (cw + cgap)
         add_rect(s12, cx, 1.44, cw, 5.36, fill=WHITE, line=BORDER, line_pt=0.9)
-        add_rect(s12, cx, 1.44, cw, 0.06, fill=col)
-        add_text(s12, cx + 0.24, 1.68, cw - 0.48, 0.56, num, size=32.0, bold=True, color=col, font=FONT_MONO)
+        add_rect(s12, cx, 1.44, cw, 0.06, fill=NAVY)
+        add_text(s12, cx + 0.24, 1.68, cw - 0.48, 0.56, num, size=32.0, bold=True, color=GOLD, font=FONT_MONO)
         add_text(s12, cx + 0.24, 2.34, cw - 0.48, 0.36, title, size=16.5, bold=True, color=INK)
         add_line(s12, cx + 0.24, 2.82, cx + cw - 0.24, 2.82, color=BORDER, pt=0.7)
         add_text(s12, cx + 0.24, 3.00, cw - 0.48, 1.10, desc, size=12.6, color=MUTED, line_spacing=1.28)
-        add_bullets(s12, cx + 0.24, 4.30, cw - 0.48, 2.25, blts, size=12.4, bullet_color=col, space_after=12)
+        add_bullets(s12, cx + 0.24, 4.30, cw - 0.48, 2.25, blts, size=12.4, bullet_color=NAVY, space_after=12)
 
     # =========================================================================
-    # SLIDE 13: FOUR-PART GRID (2x2)
+    # SLIDE 13: FOUR-PART GRID (2x2 — Unified Navy left bar + Gold numerals)
     # =========================================================================
     s13 = prs.slides.add_slide(blank)
     add_chrome(s13, "Structure · 2×2 Grid", "Four-Part Grid", 13)
 
     quads = [
-        ("01", "First Topic", "Concise 2–3 line description of a key finding, sub-topic, challenge, or open question.", NAVY),
-        ("02", "Second Topic", "Concise 2–3 line description keeping visual density balanced across all four quadrants.", CERULEAN),
-        ("03", "Third Topic", "Concise 2–3 line description; any quadrant can also hold a compact figure panel.", NAVY_MID),
-        ("04", "Fourth Topic", "Concise 2–3 line description suitable for results, hypotheses, or discussion points.", TERRACOTTA),
+        ("01", "First Topic", "Concise 2–3 line description of a key finding, sub-topic, challenge, or open question."),
+        ("02", "Second Topic", "Concise 2–3 line description keeping visual density balanced across all four quadrants."),
+        ("03", "Third Topic", "Concise 2–3 line description; any quadrant can also hold a compact figure panel."),
+        ("04", "Fourth Topic", "Concise 2–3 line description suitable for results, hypotheses, or discussion points."),
     ]
     qw, qh, qgx, qgy = 5.88, 2.50, 0.33, 0.32
-    for idx, (num, title, body, col) in enumerate(quads):
+    for idx, (num, title, body) in enumerate(quads):
         ci = idx % 2
         ri = idx // 2
         qx = 0.62 + ci * (qw + qgx)
         qy = 1.46 + ri * (qh + qgy)
 
         add_rect(s13, qx, qy, qw, qh, fill=WHITE, line=BORDER, line_pt=0.9)
-        add_rect(s13, qx, qy, 0.07, qh, fill=col)
-        add_text(s13, qx + 0.26, qy + 0.24, 0.72, 0.48, num, size=24.0, bold=True, color=col, font=FONT_MONO)
+        add_rect(s13, qx, qy, 0.07, qh, fill=NAVY)
+        add_text(s13, qx + 0.26, qy + 0.24, 0.72, 0.48, num, size=24.0, bold=True, color=GOLD, font=FONT_MONO)
         add_text(s13, qx + 1.02, qy + 0.24, qw - 1.24, 0.48, title, size=16.5, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
         add_line(s13, qx + 0.26, qy + 0.86, qx + qw - 0.24, qy + 0.86, color=BORDER, pt=0.6)
         add_text(s13, qx + 0.26, qy + 1.04, qw - 0.50, 1.25, body, size=13.0, color=MUTED, line_spacing=1.30)
 
     # =========================================================================
-    # SLIDE 14: PROCESS & TIMELINE + COMPACT TABLE (14: Process, 15: Table, 16: Closing)
+    # SLIDE 14: PROCESS & TIMELINE (Unified Navy sequence + Gold note accent)
     # =========================================================================
     s14 = prs.slides.add_slide(blank)
     add_chrome(s14, "Structure · Sequence", "Process & Timeline", 14)
 
     steps = [
-        ("01", "Stage One", "Brief description of the opening stage, input, or milestone.", NAVY),
-        ("02", "Stage Two", "Brief description of the second stage or core step.", CERULEAN),
-        ("03", "Stage Three", "Brief description of the third stage or evaluation.", NAVY_MID),
-        ("04", "Stage Four", "Brief description of the final stage or outcome.", TERRACOTTA),
+        ("01", "Stage One", "Brief description of the opening stage, input, or milestone."),
+        ("02", "Stage Two", "Brief description of the second stage or core step."),
+        ("03", "Stage Three", "Brief description of the third stage or evaluation."),
+        ("04", "Stage Four", "Brief description of the final stage or outcome."),
     ]
     sw, sgap = 2.82, 0.27
     add_line(s14, 1.00, 2.08, 12.10, 2.08, color=BORDER, pt=2.0)
-    for i, (num, title, desc, col) in enumerate(steps):
+    for i, (num, title, desc) in enumerate(steps):
         sx = 0.62 + i * (sw + sgap)
-        add_rect(s14, sx, 1.82, 0.56, 0.52, fill=col)
+        add_rect(s14, sx, 1.82, 0.56, 0.52, fill=NAVY)
         add_text(s14, sx, 1.82, 0.56, 0.52, num, size=14.0, bold=True, color=WHITE,
                  font=FONT_MONO, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
         add_rect(s14, sx, 2.58, sw, 2.95, fill=WHITE, line=BORDER, line_pt=0.9)
-        add_rect(s14, sx, 2.58, sw, 0.05, fill=col)
+        add_rect(s14, sx, 2.58, sw, 0.05, fill=NAVY)
         add_text(s14, sx + 0.22, 2.86, sw - 0.44, 0.36, title, size=16.0, bold=True, color=INK)
         add_text(s14, sx + 0.22, 3.34, sw - 0.44, 1.95, desc, size=13.0, color=MUTED, line_spacing=1.34)
 
     add_rect(s14, 0.62, 5.86, 12.09, 0.90, fill=WHITE, line=BORDER, line_pt=0.9)
-    add_rect(s14, 0.62, 5.86, 0.07, 0.90, fill=NAVY)
+    add_rect(s14, 0.62, 5.86, 0.07, 0.90, fill=GOLD)
     add_text(s14, 0.90, 5.94, 11.55, 0.74,
              "Optional summary note describing overall progression, dependencies, or timeline.",
              size=13.0, color=INK, valign=MSO_ANCHOR.MIDDLE)
@@ -755,21 +757,21 @@ def build_template() -> None:
              size=11.8, italic=True, color=MUTED, valign=MSO_ANCHOR.MIDDLE)
 
     # =========================================================================
-    # SLIDE 16: SUMMARY & CLOSING / THANK YOU
+    # SLIDE 16: SUMMARY & CLOSING / THANK YOU (Unified Navy bars + Gold numerals)
     # =========================================================================
     s16 = prs.slides.add_slide(blank)
     add_chrome(s16, "Conclusion", "Summary & Takeaways", 16)
 
     takeaways = [
-        ("01", "Key Takeaway One", "One concise sentence highlighting the primary result or message.", NAVY),
-        ("02", "Key Takeaway Two", "One concise sentence highlighting the core insight or contribution.", CERULEAN),
-        ("03", "Key Takeaway Three", "One concise sentence pointing to future impact or next steps.", TERRACOTTA),
+        ("01", "Key Takeaway One", "One concise sentence highlighting the primary result or message."),
+        ("02", "Key Takeaway Two", "One concise sentence highlighting the core insight or contribution."),
+        ("03", "Key Takeaway Three", "One concise sentence pointing to future impact or next steps."),
     ]
     ty = 1.54
-    for num, title, body, col in takeaways:
+    for num, title, body in takeaways:
         add_rect(s16, 0.62, ty, 7.20, 1.54, fill=WHITE, line=BORDER, line_pt=0.9)
-        add_rect(s16, 0.62, ty, 0.07, 1.54, fill=col)
-        add_text(s16, 0.90, ty + 0.22, 0.68, 0.44, num, size=22.0, bold=True, color=col, font=FONT_MONO)
+        add_rect(s16, 0.62, ty, 0.07, 1.54, fill=NAVY)
+        add_text(s16, 0.90, ty + 0.22, 0.68, 0.44, num, size=22.0, bold=True, color=GOLD, font=FONT_MONO)
         add_text(s16, 1.66, ty + 0.24, 5.90, 0.36, title, size=16.0, bold=True, color=INK)
         add_text(s16, 1.66, ty + 0.68, 5.90, 0.66, body, size=12.8, color=MUTED, line_spacing=1.28)
         ty += 1.82

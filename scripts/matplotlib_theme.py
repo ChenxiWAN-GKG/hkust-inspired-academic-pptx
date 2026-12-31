@@ -20,15 +20,18 @@ PALETTE = {
     "gold_light": "#E0B44C",   # Luminous antique gold on dark navy
     "gold": "#B5852A",         # Warm ochre gold on light canvas
     "terracotta": "#A84A32",   # Muted brick/terracotta for focal highlights
-    # Additional restrained scientific accents (plots only) & legacy aliases
-    "sage": "#346B55",
+    # Distinct Muted Academic Accents (Plots, Themes & Theory Blocks)
+    "sage": "#2F6F56",         # Muted forest green
+    "plum": "#5D4B7A",         # Muted academic violet
     "slate": "#5B6B82",
-    "indigo": "#465878",
+    "indigo": "#5D4B7A",       # Alias -> plum (backward compatibility)
     "teal": "#2B6287",         # Alias -> cerulean (backward compatibility)
     "coral": "#A84A32",        # Alias -> terracotta (backward compatibility)
-    # Soft 8-10% Highlight Tints (for theorem / intuition / callout blocks)
+    # Soft 8-10% Highlight Tints
     "tint_navy": "#EDF2F7",
     "tint_cerulean": "#EAF3F8",
+    "tint_sage": "#EDF5F1",
+    "tint_plum": "#F2EFF6",
     "tint_gold": "#FAF4E6",
     "tint_terracotta": "#F9EEEC",
     # Neutrals
@@ -46,10 +49,10 @@ PALETTE = {
 CYCLE = [
     PALETTE["navy"],
     PALETTE["terracotta"],
+    PALETTE["sage"],
+    PALETTE["plum"],
     PALETTE["cerulean"],
     PALETTE["gold"],
-    PALETTE["sage"],
-    PALETTE["slate"],
 ]
 
 

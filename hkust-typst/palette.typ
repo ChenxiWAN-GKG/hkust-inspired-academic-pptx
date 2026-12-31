@@ -1,47 +1,49 @@
-// Unified "Editorial Academic Triad" color tokens, synced 1:1 across:
+// Unified HKUST-Inspired Academic Color System, synced 1:1 across:
 //   - hkust-typst/palette.typ      (Typst + Touying)
 //   - scripts/build_template.py    (PowerPoint / Keynote PPTX)
 //   - scripts/matplotlib_theme.py  (300-DPI Matplotlib figures)
 //
-// Strict per-slide color discipline (<= 4 colors per slide):
-//   - Cool structural family : Deep Navy (#003366), Mid Navy (#2B5B8A), Slate Cerulean (#2B6287)
-//   - Warm focal counterpoint: Warm Ochre Gold (#B5852A / #E0B44C), Muted Terracotta (#A84A32)
-//   - Editorial neutrals     : Warm Alabaster Paper (#FCFCFA), Charcoal Ink (#1A1F26), Slate Muted (#55606E)
+// Color Discipline (<= 4 colors per slide):
+//   - Equal-rank structural layouts (Contents, 3-Column, 2x2 Grid, Process, Closing):
+//     Unified Deep Navy (#003366) framing + Warm Gold (#B5852A) numerals — never 3 similar blues!
+//   - Semantic differentiation (Themes, Theory Blocks, Dual Comparisons, Multi-series plots):
+//     Clearly distinct muted academic accents:
+//       Deep Navy (#003366) · Slate Cerulean (#2B6287) · Forest Sage (#2F6F56)
+//       Dusty Plum (#5D4B7A) · Warm Ochre Gold (#B5852A) · Muted Terracotta (#A84A32)
 //
-// Legacy token names (`teal`, `coral`, `sage`, `indigo`) are preserved so all
-// existing `hkust-typst` and `sci-brain-slides` decks remain 100% compatible.
+// Legacy token names (`teal`, `coral`, `sage`, `indigo`) remain 100% compatible.
 
 #let hkust-colors = (
-  // --- Cool Structural Backbone (Headers, Operators, Primary Data) ---
+  // --- Brand Structural Anchors ---
   navy: rgb("#003366"),
   navy_mid: rgb("#2B5B8A"),
   navy_pale: rgb("#EDF2F7"),
-  cerulean: rgb("#2B6287"),
+  gold_light: rgb("#E0B44C"),     // luminous antique gold for dark navy surfaces
+  gold: rgb("#B5852A"),           // warm ochre gold for kickers, numerals & intuition on light paper
+  gold_pale: rgb("#FAF4E6"),
+
+  // --- Distinct Muted Academic Semantic Accents ---
+  cerulean: rgb("#2B6287"),       // cool steel-blue (observations, Panel A, primary data)
   cerulean_pale: rgb("#EAF3F8"),
   cerulean_deep: rgb("#1E4966"),
-
-  // --- Warm Earth Academic Counterpoint (Kickers, Intuition, Focal Contrast) ---
-  gold_light: rgb("#E0B44C"),     // luminous antique gold for dark navy surfaces
-  gold: rgb("#B5852A"),           // warm ochre gold for kickers & intuition on light paper
-  gold_pale: rgb("#FAF4E6"),
-  terracotta: rgb("#A84A32"),     // muted brick/terracotta for key findings & contrast
+  sage: rgb("#2F6F56"),           // muted forest green (definitions, verified, consequence)
+  sage_pale: rgb("#EDF5F1"),
+  plum: rgb("#5D4B7A"),           // muted academic violet (distinct secondary category / theme)
+  plum_pale: rgb("#F2EFF6"),
+  terracotta: rgb("#A84A32"),     // muted brick/terracotta (key insights, takeaways, Panel B)
   terracotta_pale: rgb("#F9EEEC"),
 
-  // --- Backward-compatible aliases synced to the Editorial Triad ---
+  // --- Backward-compatible aliases ---
   teal: rgb("#2B6287"),
   teal_pale: rgb("#EAF3F8"),
   teal_deep: rgb("#1E4966"),
   coral: rgb("#A84A32"),
   coral_pale: rgb("#F9EEEC"),
-
-  // --- Restrained auxiliary tokens (multi-series plots & `callout(kind: "success")`) ---
-  sage: rgb("#346B55"),
-  sage_pale: rgb("#EEF5F1"),
-  indigo: rgb("#465878"),
-  indigo_pale: rgb("#EFF2F7"),
+  indigo: rgb("#5D4B7A"),
+  indigo_pale: rgb("#F2EFF6"),
 
   // --- Editorial Neutrals ---
-  paper: rgb("#FCFCFA"),          // warm alabaster / ivory paper canvas
+  paper: rgb("#FCFCFA"),          // warm alabaster paper canvas
   white: rgb("#FFFFFF"),
   matte: rgb("#F2F4F7"),
   ink: rgb("#1A1F26"),
@@ -66,6 +68,8 @@
   let cerulean-deep = overrides.at("cerulean_deep", default: overrides.at("teal_deep", default: base.cerulean_deep))
   let terracotta = overrides.at("terracotta", default: overrides.at("coral", default: base.terracotta))
   let terracotta-pale = overrides.at("terracotta_pale", default: overrides.at("coral_pale", default: base.terracotta_pale))
+  let plum = overrides.at("plum", default: overrides.at("indigo", default: base.plum))
+  let plum-pale = overrides.at("plum_pale", default: overrides.at("indigo_pale", default: base.plum_pale))
   let c = base + (
     cerulean: cerulean,
     cerulean_pale: cerulean-pale,
@@ -77,12 +81,16 @@
     terracotta_pale: terracotta-pale,
     coral: terracotta,
     coral_pale: terracotta-pale,
+    plum: plum,
+    plum_pale: plum-pale,
+    indigo: plum,
+    indigo_pale: plum-pale,
   )
   (
     // --- sci-brain-slides standard palette vocabulary ---
     primary: c.navy,
     primary_light: c.cover_sub,
-    secondary: c.cerulean,
+    secondary: c.plum,
     on_primary: c.white,
     accent: c.cerulean,
     accent_deep: c.cerulean_deep,

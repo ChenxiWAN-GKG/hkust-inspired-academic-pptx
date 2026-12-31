@@ -132,7 +132,7 @@ Concise one-line transition framing the topic of this section.
 = Theory & Structure
 Conceptual mechanism slots, governing equation frame, structured summaries, and booktabs tables.
 
-// 12 Conceptual Mechanism & Intuition
+// 12 Conceptual Mechanism & Intuition (unified Navy stages + distinct Gold & Sage callouts)
 == Conceptual Mechanism & Intuition
 #concept_flow(
   (
@@ -140,19 +140,16 @@ Conceptual mechanism slots, governing equation frame, structured summaries, and 
       title: [01 · Stage One],
       visual: visual_slot("Schematic / Visual Slot\n(CeTZ or figure)", height: 74pt),
       body: [Brief description of the opening state, input, or setting.],
-      kind: "cerulean",
     ),
     (
       title: [02 · Stage Two],
       visual: visual_slot("Schematic / Visual Slot\n(CeTZ or figure)", height: 74pt),
       body: [Brief description of the core mechanism or transformation.],
-      kind: "navy",
     ),
     (
       title: [03 · Stage Three],
       visual: visual_slot("Schematic / Visual Slot\n(CeTZ or figure)", height: 74pt),
       body: [Brief description of the resulting property or outcome.],
-      kind: "terracotta",
     ),
   ),
   stage-height: 196pt,
@@ -166,7 +163,7 @@ Conceptual mechanism slots, governing equation frame, structured summaries, and 
   ],
   theory_box([Key Consequence], [
     One concise sentence summarizing the quantitative or structural consequence that follows from the mechanism.
-  ], kind: "cerulean", height: 148pt),
+  ], kind: "sage", height: 148pt),
 )
 
 // 13 Governing Equation & Formal Theory
@@ -245,7 +242,43 @@ Conceptual mechanism slots, governing equation frame, structured summaries, and 
   Footnote: Prefer plots (Layouts A–E) whenever visualizing trends; reserve tables for exact reference numbers.
 ], accent: pal.hairline, fill: pal.matte, height: 52pt)
 
-// 18 Summary & Takeaways
+// 18 Native sci-brain layouts and gadgets inherit the HKUST house style.
+== sci-brain layouts and gadgets inherit the HKUST style
+#spread(
+  [
+    #callout([Definition], [
+      A slide theme is a *palette* plus a *type scale* plus *Touying page chrome*.
+      Every sci-brain gadget reads tokens from `deck.palette`.
+    ], kind: "info")
+    #v(16pt)
+    #rail_pull[One palette drives figures, cards, equations, and headers together.]
+    #v(18pt)
+    #stacked_bar(
+      [Slide real estate allocation],
+      (label: [Visuals], pct: 58, color: pal.navy),
+      (label: [Key points], pct: 28, color: pal.sage),
+      (label: [Takeaway], pct: 14, color: pal.terracotta),
+      height: 22pt,
+    )
+  ],
+  [
+    #callout([Unified color discipline], [
+      Equal-rank layouts stay unified in Navy & Gold; distinct semantic roles separate clearly via Sage, Plum, Cerulean, and Terracotta.
+    ], kind: "primary")
+    #v(16pt)
+    #callout([Drop-in compatibility], [
+      `spread`, `twocol`, `stat_row`, `data_table`, `theorem`, and `#pause` all work seamlessly with `/hkust-slides`.
+    ], kind: "success")
+    #v(18pt)
+    #stat_row(
+      (value: [≤ 4], label: [Colors / slide]),
+      (value: [1:1], label: [PPTX geometry]),
+    )
+  ],
+  ratio: (1.25fr, 1fr),
+)
+
+// 19 Summary & Takeaways
 #(deck.closing-slide)(
   takeaways: (
     ("Key Takeaway One", [One concise sentence highlighting the primary result or message.]),

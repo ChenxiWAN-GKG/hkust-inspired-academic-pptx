@@ -216,12 +216,12 @@ version in `hkust-typst/lib.typ`):
 ]
 ```
 
-**Strict per-slide color discipline (Editorial Academic Triad — ≤ 4 colors/slide):**
+**Strict per-slide color discipline (≤ 4 colors/slide — Unified Structure, Distinct Semantics):**
 - **Major title (`==`)**: `pal.ink` (`#1A1F26`) on warm alabaster paper (`#FCFCFA`); `pal.white` on dark navy (`#003366`).
 - **Kicker / section eyebrow**: `pal.gold` (`#B5852A`) on light; `pal.gold_light` (`#E0B44C`) on dark.
-- **Body text**: `pal.ink` (bold lead) + `pal.muted` (`#55606E`).
-- **Multi-item cards & emphasis**: Stay within the cool structural family (`pal.navy`, `pal.cerulean`, `pal.navy_mid`) and use at most one or two warm earth highlights (`pal.terracotta` `#A84A32`, `pal.gold` `#B5852A`). Never cycle 4–5 unrelated rainbow hues on one slide.
-- **Semantic theory coding**: `cerulean` = Definition / Operator; `navy` = Theorem / Result; `gold` = Physical Intuition; `terracotta` = Key Takeaway / Contrast.
+- **Equal-rank structural layouts (`outline_cards`, `three_highlights`, `quad_grid`, `process_steps`, `closing-slide`)**: Unified `pal.navy` (`#003366`) framing bars + `pal.gold` (`#B5852A`) numerals — never mix 3 nearly identical shades of blue with 1 random accent!
+- **Distinct semantic differentiation (`visual_c`, theory blocks, multi-series plots)**: Use genuinely separated muted academic hues (strictly ≤ 4 colors/slide): `pal.cerulean` (`#2B6287`), `pal.sage` (`#2F6F56`), `pal.plum` (`#5D4B7A`), `pal.terracotta` (`#A84A32`), `pal.gold` (`#B5852A`), and `pal.navy` (`#003366`).
+- **Semantic theory coding**: `sage` = Definition; `navy` = Theorem / Result; `gold` = Physical Intuition; `terracotta` = Key Takeaway / Contrast.
 
 **Critical Typst 0.15 syntax rules:**
 - Call functions stored in dicts with parentheses around the field access:

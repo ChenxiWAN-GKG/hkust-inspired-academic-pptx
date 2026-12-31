@@ -10,16 +10,18 @@
     text(font: mono-font, size: size, fill: fill, weight: weight, style: style, tracking: tracking)[#body]
   }
 
-  // Semantic color pairs from the Editorial Academic Triad (strict <=4 colors/slide).
+  // Distinct semantic color pairs (never two similar blues side-by-side).
   let semantic-pair(kind) = {
     if kind == "cerulean" or kind == "teal" or kind == "info" {
       (pal.cerulean, pal.cerulean_pale)
+    } else if kind == "sage" or kind == "success" or kind == "definition" {
+      (pal.sage, pal.sage_pale)
+    } else if kind == "plum" or kind == "indigo" or kind == "secondary" {
+      (pal.plum, pal.plum_pale)
     } else if kind == "gold" or kind == "intuition" {
       (pal.gold, pal.gold_pale)
     } else if kind == "terracotta" or kind == "coral" or kind == "takeaway" or kind == "warning" {
       (pal.terracotta, pal.terracotta_pale)
-    } else if kind == "sage" or kind == "success" {
-      (pal.sage, pal.sage_pale)
     } else {
       (pal.navy, pal.navy_pale)
     }
@@ -313,7 +315,7 @@
       primary: (pal.navy, pal.navy_pale),
       intuition: (pal.gold, pal.gold_pale),
       takeaway: (pal.terracotta, pal.terracotta_pale),
-      secondary: (pal.navy_mid, pal.navy_pale),
+      secondary: (pal.plum, pal.plum_pale),
       success: (pal.sage, pal.sage_pale),
       warning: (pal.terracotta, pal.terracotta_pale),
       danger: (pal.terracotta.darken(15%), pal.terracotta_pale),
@@ -407,7 +409,7 @@
   let definition-box(body, number: "1", title: none, height: auto, compact: false) = {
     let prefix = if is-zh { [定义 #number] } else { [Definition #number] }
     let full-title = if title != none { [#prefix · #title] } else { prefix }
-    theory-box(full-title, body, kind: "cerulean", height: height, compact: compact)
+    theory-box(full-title, body, kind: "sage", height: height, compact: compact)
   }
 
   let theorem-box(body, label: auto, number: "1", title: none, height: auto, compact: false) = {
@@ -493,20 +495,20 @@
     )
   }
 
-  // Clean multi-stage conceptual flow strip (semantic tinted stages + crisp navy arrows).
-  // Each stage is a dict `(title: ..., body: ..., math: none, visual: none, kind: "cerulean" | "navy" | "terracotta" | "gold")`.
+  // Clean multi-stage conceptual flow strip (unified Navy structural frames by default
+  // so inserted user diagrams never clash; pass per-stage `kind:` when semantic coding is needed).
   let concept-flow(
     stages,
     stage-height: 196pt,
     size: sizes.caption * 0.90,
     arrow-width: 28pt,
   ) = {
-    let default-kinds = ("cerulean", "navy", "terracotta", "gold")
     let cols = ()
     let cells = ()
     for (i, st) in stages.enumerate() {
-      let k = st.at("kind", default: default-kinds.at(calc.rem(i, default-kinds.len())))
+      let k = st.at("kind", default: "navy")
       let (ac, tint) = semantic-pair(k)
+      let bg = if "kind" in st { tint } else { pal.paper_bg }
       if i > 0 {
         cols.push(arrow-width)
         cells.push(align(center + horizon, text(size: sizes.large * 1.05, weight: "bold", fill: pal.navy)[→]))
@@ -527,7 +529,7 @@
             text(size: size, fill: pal.text_soft)[#st.body]
           },
         )),
-        fill: tint,
+        fill: bg,
         line-color: pal.hairline,
         top-bar: (4pt, ac),
         height: stage-height,
@@ -538,10 +540,10 @@
   }
 
   return (
-    // Slide 2: Contents (explicit items or auto from level-1 headings).
-    // Strict <=4-color cycle: cool tonal progression (Navy -> Cerulean -> Mid Navy) + warm Gold capstone.
-    "outline_cards": (items: auto, accent-cycle: none, size: sizes.normal * 0.88, row-height: auto) => {
-      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy, pal.cerulean, pal.navy_mid, pal.gold) }
+    // Contents: unified Deep Navy left bar + Warm Gold numerals (clean architectural rhythm;
+    // pass `accent-cycle: (...)` to override per-item colors).
+    "outline_cards": (items: auto, accent-cycle: none, num-color: auto, size: sizes.normal * 0.88, row-height: auto) => {
+      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy,) }
       let render-list(entries) = {
         let n = calc.max(entries.len(), 1)
         let gap = if n <= 4 { 17pt } else { 11pt }
@@ -553,12 +555,13 @@
         v(8pt)
         stack(dir: ttb, spacing: gap, ..entries.enumerate().map(((i, e)) => {
           let c = e.at(2)
+          let nc = if num-color != auto { num-color } else if accent-cycle != none or e.at(3) { c } else { pal.gold }
           panel(
             align(left + horizon, grid(
               columns: (56pt, 1fr),
               column-gutter: 12pt,
               align: horizon,
-              mono(sizes.large * 1.0, c, numbering("01", i + 1)),
+              mono(sizes.large * 1.0, nc, numbering("01", i + 1)),
               stack(
                 dir: ttb,
                 spacing: if is-zh { 6pt } else { 5pt },
@@ -578,7 +581,7 @@
         context {
           let secs = query(heading.where(level: 1)).filter(h => h.outlined)
           let entries = secs.enumerate().map(((i, h)) => (
-            h.body, none, cycle.at(calc.rem(i, cycle.len()))
+            h.body, none, cycle.at(calc.rem(i, cycle.len())), false
           ))
           render-list(entries)
         }
@@ -587,6 +590,7 @@
           item.at(0),
           item.at(1, default: none),
           if item.len() >= 3 { item.at(2) } else { cycle.at(calc.rem(i, cycle.len())) },
+          item.len() >= 3,
         ))
         render-list(entries)
       }
@@ -695,7 +699,8 @@
       )
     },
 
-    // Slide 6 — Visual Layout C: synthesis visual left + 3 theme cards right.
+    // Visual Layout C: synthesis visual left + 3 clearly differentiated theme cards right
+    // (Cerulean / Dusty Plum / Muted Terracotta — distinct hues, <=4 colors/slide).
     "visual_c": (
       fig: none,
       label: auto,
@@ -707,7 +712,7 @@
       card-height: auto,
     ) => {
       let lbl = if label != auto { label } else if is-zh { [三大核心维度] } else { [THREE KEY THEMES] }
-      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy, pal.cerulean, pal.terracotta) }
+      let cycle = if accent-cycle != none { accent-cycle } else { (pal.cerulean, pal.plum, pal.terracotta) }
       let n = calc.max(themes.len(), 1)
       let gap = 13pt
       let header-reserve = 25pt
@@ -823,20 +828,21 @@
       )
     },
 
-    // Slide 9 — Three-column highlights (2 cool tones + 1 warm focal tone).
-    "three_highlights": (items, accent-cycle: none, size: sizes.caption * 0.92, card-height: 384pt) => {
-      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy, pal.cerulean, pal.terracotta) }
+    // Three-column highlights: unified Navy top bar + Gold numerals (override via `accent-cycle:`).
+    "three_highlights": (items, accent-cycle: none, num-color: auto, size: sizes.caption * 0.92, card-height: 384pt) => {
+      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy,) }
       grid(
         columns: (1fr, 1fr, 1fr),
         column-gutter: 19pt,
         align: top,
         ..items.enumerate().map(((i, item)) => {
           let c = cycle.at(calc.rem(i, cycle.len()))
+          let nc = if num-color != auto { num-color } else if accent-cycle != none { c } else { pal.gold }
           panel(
             stack(
               dir: ttb,
               spacing: 0pt,
-              mono(sizes.xlarge * 0.89, c, numbering("01", i + 1)),
+              mono(sizes.xlarge * 0.89, nc, numbering("01", i + 1)),
               v(10pt),
               text(size: sizes.normal * 0.83, weight: "bold", fill: pal.ink)[#item.at(0)],
               v(10pt),
@@ -858,9 +864,9 @@
       )
     },
 
-    // Slide 10 — Four-part 2x2 grid (3 cool tonal steps + 1 warm focal corner).
-    "quad_grid": (items, accent-cycle: none, size: sizes.caption * 0.94, card-height: 181pt) => {
-      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy, pal.cerulean, pal.navy_mid, pal.terracotta) }
+    // Four-part 2x2 grid: unified Navy left bar + Gold numerals (override via `accent-cycle:`).
+    "quad_grid": (items, accent-cycle: none, num-color: auto, size: sizes.caption * 0.94, card-height: 181pt) => {
+      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy,) }
       grid(
         columns: (1fr, 1fr),
         column-gutter: 23pt,
@@ -868,6 +874,7 @@
         align: top,
         ..items.enumerate().map(((i, item)) => {
           let c = if item.len() >= 3 { item.at(2) } else { cycle.at(calc.rem(i, cycle.len())) }
+          let nc = if num-color != auto { num-color } else if accent-cycle != none or item.len() >= 3 { c } else { pal.gold }
           panel(
             stack(
               dir: ttb,
@@ -876,7 +883,7 @@
                 columns: (auto, 1fr),
                 column-gutter: 14pt,
                 align: horizon,
-                mono(sizes.large * 1.0, c, numbering("01", i + 1)),
+                mono(sizes.large * 1.0, nc, numbering("01", i + 1)),
                 text(size: sizes.normal * 0.83, weight: "bold", fill: pal.ink)[#item.at(0)],
               ),
               v(10pt),
@@ -895,9 +902,9 @@
       )
     },
 
-    // Slide 11 — Process & timeline with horizontal connector rail behind step badges.
+    // Process & timeline: unified Navy badges & top bars + Warm Gold summary note accent.
     "process_steps": (steps, note: none, accent-cycle: none, size: sizes.caption * 0.94, card-height: 214pt) => {
-      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy, pal.cerulean, pal.navy_mid, pal.terracotta) }
+      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy,) }
       let n = steps.len()
       let badge-h = 37pt
       let badge-w = 40pt
@@ -953,7 +960,7 @@
             }),
             fill: pal.paper_bg,
             line-color: pal.hairline,
-            left-bar: (5pt, pal.navy),
+            left-bar: (5pt, pal.gold),
             height: note-h,
             inset: (x: 18pt, y: 10pt),
           ),)
