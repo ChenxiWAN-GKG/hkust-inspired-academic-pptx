@@ -2,9 +2,23 @@
 
 A clean, **figure-first & theory-ready** widescreen (16:9) academic presentation system for **PowerPoint / Keynote** and **Typst + Touying** — designed for **conference talks, invited seminars, thesis defenses, and research briefings**.
 
-Both tracks share an exact **`960 × 540 pt` (`13.333 × 7.5 in`)** 1:1 canvas, **Dark & Light covers**, **minimal clutter-free footers**, **single-click neutral visual placeholders**, **built-in CJK (Chinese) typesetting**, and a cohesive **≤ 4-color academic palette** synced across PPTX, Typst, and 300-DPI Matplotlib plots.
+> **Disclaimer**: Independent academic presentation template. The `.pptx` ships logo-free by default; `hkust-typst/assets/` bundles optional HKUST(GZ) AMAT logos (`deck.amat-logo` / `deck.amat-logo-dark`) for thrust/internal talks (pass `logo: none` to omit).
 
-> **Disclaimer**: This is an independent academic presentation template. The downloadable `.pptx` ships logo-free by default; `hkust-typst/assets/` includes optional HKUST(GZ) Advanced Materials Thrust logos (`deck.amat-logo` for dark covers, `deck.amat-logo-dark` for light covers) intended for thrust/internal talks (pass `logo: none` to omit).
+---
+
+## Quick Download — Which One Should I Pick?
+
+Click any link below for a **direct one-click download** (no need to clone the whole repository):
+
+| Your Need / 适用人群 | One-Click Download | Size | Best For / 推荐理由 |
+| :--- | :--- | :---: | :--- |
+| **PowerPoint / Keynote** *(推荐绝大多数人)* | **[⬇ Download `.pptx` Template](https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/HKUST_Inspired_Academic_Template.pptx)** | 61 KB | **Zero setup.** Open directly in PowerPoint or Keynote; 16 native vector layouts with built-in CJK fallback. |
+| **Typst Slides (Lightweight)** *(macOS / 已有系统字体)* | **[⬇ Download Typst Starter `.zip`](https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/hkust-typst-starter.zip)** | 153 KB | Code-based slides (`hkust-typst/` + EN & ZH starter templates). Compiles out of the box with macOS `Helvetica Neue` + `PingFang SC`. |
+| **Typst Slides (With Brand Fonts)** *(Windows / Linux / 品牌字体)* | **[⬇ Download Typst + Fonts `.zip`](https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/hkust-typst-with-fonts.zip)** | 11 MB | Same Typst starter plus bundled OFL **Mulish** + **Noto Sans SC** fonts for identical cross-platform rendering. |
+| **AI Coding Agent Skill** *(Claude Code / Antigravity / Cursor)* | **[⬇ Download `/hkust-slides` `.skill`](https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/hkust-slides.skill)** | 9 KB | Drop-in agent skill with checkbox-locked `outline.md` workflow and automatic visual checks. |
+| **Python / Matplotlib Plots** *(科研配图统一色板)* | **[⬇ Download `matplotlib_theme.py`](https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/matplotlib_theme.py)** | 4 KB | One-line `apply_theme()` so 300-DPI Python figures match the exact slide colors and canvas. |
+
+> **Preview before downloading:** [English PDF (20 pp)](https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/HKUST_Showcase_EN.pdf) · [中文版 PDF (20 pp)](https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/HKUST_Showcase_ZH.pdf) · [Full Repository `.zip`](https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/archive/refs/heads/main.zip) · [All Releases](https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases)
 
 ---
 
