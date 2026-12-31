@@ -1,8 +1,8 @@
 #import "@preview/sci-brain-slides:0.2.0": *
 #import "../../hkust-typst/lib.typ": setup-hkust
 
-// HKUST house theme (Editorial Academic Triad, minimal footer by default).
-// Adjust font, mono font, text-size, footer-style, or palette tokens here
+// HKUST-inspired academic slide template (Editorial Academic Triad, minimal footer by default).
+// Adjust font, mono-font, text-size, footer-style, or palette tokens here
 // (or via `--input font=...` and `--input text-size=...` on the command line).
 #let deck = setup-hkust(
   font: sys.inputs.at("font", default: "Helvetica Neue"),
@@ -10,8 +10,7 @@
   cjk-font: sys.inputs.at("cjk-font", default: none),
   lang: sys.inputs.at("lang", default: "en"),
   text-size: float(sys.inputs.at("text-size", default: "20")) * 1pt,
-  // Minimal footer is default; pass `footer-style: "classic", footer-left: [...]` for classic chrome.
-  // Example brand override: palette-overrides: (navy: rgb("#002B5C")),
+  // Minimal footer is default; pass `footer-style: "classic", footer-left: [...]` to restore classic chrome.
 )
 
 #let sizes = deck.sizes
@@ -20,7 +19,7 @@
 #let (
   outline_cards, visual_a, visual_b, visual_c, visual_d, visual_e,
   three_highlights, quad_grid, process_steps, bottom_bar, visual_slot,
-  concept_flow,
+  figure_frame, concept_flow,
 ) = deck.layouts
 #let (
   figbox, callout, data_table, hl, rail_pull, stat_row, stacked_bar,
@@ -29,96 +28,96 @@
 #let cite-footer = deck.cite-footer
 
 #show: deck.theme.with(config-info(
-  title: [Presentation Title\ Goes Here],
+  title: [Presentation Title],
+  subtitle: [Optional subtitle introducing the core theme or research contribution],
   author: [Author Name],
-  institution: [Department / Thrust  ·  Institution],
-  date: [Venue / Event  ·  Date],
+  institution: [Department / Institution],
+  date: [Location  ·  Month Year],
 ))
 
-// 01 Dark Cover (default) — deep navy + luminous gold vertical bar + optional AMAT reversed logo.
+// 01 Dark Cover — deep navy + vertical gold bar + optional AMAT reversed logo (or `logo: none`).
 #(deck.title-slide)(
   variant: "dark",
   logo: deck.amat-logo,
-  kicker: [CONFERENCE / SEMINAR],
+  kicker: [INSTITUTION  ·  CONFERENCE / SEMINAR],
 )
 
-// 02 Light Cover (optional twin) — warm alabaster paper + two-tone navy/gold bar + dark AMAT logo.
+// 02 Light Cover — warm alabaster + two-tone navy/gold vertical bar + optional dark AMAT logo.
 #(deck.title-slide)(
   variant: "light",
   logo: deck.amat-logo-dark,
-  kicker: [LIGHT COVER VARIANT  ·  OPTIONAL],
-  subtitle: [Optional subtitle introducing the core theme],
+  kicker: [INSTITUTION  ·  CONFERENCE / SEMINAR],
 )
 
-// 03 Contents — restrained tonal cool progression + warm gold capstone (<= 4 colors).
+// 03 Contents
 #(deck.slide)(title: [Contents], kicker: [OVERVIEW])[
   #outline_cards(items: (
-    ("Section 01 · Visual Layouts", "Figure-first compositions pairing clean plots with concise points"),
-    ("Section 02 · Concepts & Formulas", "Abstract workflow blocks, math font placeholder, and theory callouts"),
-    ("Section 03 · Structure & Tables", "Three-column highlights, 2×2 grids, timelines, and booktabs tables"),
-    ("Section 04 · Summary & Closing", "Takeaway cards, dark closing panel, and focus statement slide"),
+    ("Background & Motivation", "Context, central question, and objectives"),
+    ("Approach & Framework", "Methodology, design, or theoretical foundation"),
+    ("Key Results", "Main findings, comparisons, and analysis"),
+    ("Discussion & Conclusion", "Implications, limitations, and future outlook"),
   ))
 ]
 
-// 04 Section Break 01
+// 04 Section Break
 = Visual Layouts
-Five figure-first layouts pairing clean vector plots with structured takeaways.
+Concise one-line transition framing the topic of this section.
 
-// 05 Visual Layout A — with minimal bottom-left citation footer.
-== Layout A connects three observations to one takeaway
-#cite-footer[Reference: Author et al., Journal (Year).]
+// 05 Visual Layout A — Text & Figure Split (pure placeholder slot, matching PPTX 1:1)
+== Text & Figure Split (Standard Narrative Slide)
+#cite-footer[Ref: Author et al., Journal, Year, Vol, Pages.]
 #visual_a(
   bullets: (
-    ("Key point 1:", "First concise observation guiding the reader through the figure."),
-    ("Key point 2:", "Second point explaining the main trend or comparison."),
-    ("Key point 3:", "Third point connecting this evidence to your central claim."),
+    ("Key point 1:", "Concise observation explaining the visual on the right."),
+    ("Key point 2:", "Supporting evidence, mechanism, or quantitative metric."),
+    ("Key point 3:", "Broader context or comparison with prior work."),
   ),
-  takeaway: [One crisp takeaway sentence summarizing what the audience should remember.],
-  fig: image("figures/hero_result.svg", width: 100%, height: 100%, fit: "contain"),
+  takeaway: [One clear sentence summarizing what the audience should remember.],
+  fig: visual_slot("Figure / Chart / Image\n(Replace with image(...) or CeTZ diagram)"),
 )
 
-// 06 Visual Layout B.
-== Layout B pairs a hero plot with two side callouts
-#cite-footer[Reference: Dataset or experiment note.]
+// 06 Visual Layout B — Hero Data Plot + Two Side Callouts + Bottom Takeaway
+== Hero Data Plot + Two Side Callouts + Bottom Takeaway
+#cite-footer[Source: Dataset / Method citation (optional)]
 #visual_b(
-  fig: image("figures/hero_result.svg", width: 100%, height: 100%, fit: "contain"),
-  observation: [Primary quantitative observation from the figure.\ \ Key range or error bar summary.],
-  insight: [Single decisive interpretation revealed by the comparison.],
-  bottom: [*Bottom-line impact:* One sentence translating the result into broader significance.],
+  fig: visual_slot("Hero Data Chart / Multi-Panel Plot\n(~2 : 1 ratio, 300 DPI SVG or PNG)"),
+  observation: [Headline quantitative result shown in the plot.\ \ Cite exact range, error bar, or sample size.],
+  insight: [Highlight the single most unexpected or decisive conclusion drawn from this figure.],
+  bottom: [*Bottom-line impact:* One crisp sentence translating the chart above into clear broader significance.],
 )
 
-// 07 Visual Layout C.
-== Layout C interprets a synthesis diagram through three themes
+// 07 Visual Layout C — Visual Synthesis + Three-Part Breakdown
+== Visual Synthesis (Venn / Mechanism / Map) + Three-Part Breakdown
 #visual_c(
-  fig: image("figures/mechanism.svg", width: 100%, height: 100%, fit: "contain"),
+  fig: visual_slot("Synthesis Visual · Venn Diagram · Mechanism Schematic\n(~1.65 : 1 ratio, 300 DPI SVG or CeTZ)"),
   themes: (
-    ("1. Theme A", "Brief description of the first dimension shown on the left."),
-    ("2. Theme B", "Brief description of the second dimension or assumption."),
-    ("3. Theme C", "Brief description of the third constraint or overlap."),
+    ("1. First Theme", "Concise 2–3 line interpretation of the first highlighted region or mechanism."),
+    ("2. Second Theme", "Concise 2–3 line interpretation of the second group, gap, or interaction."),
+    ("3. Third Theme", "Concise 2–3 line interpretation of the third practical or scientific dimension."),
   ),
 )
 
-// 08 Visual Layout D.
-== Layout D gives one wide schematic the full slide width
+// 08 Visual Layout D — Full-Width Figure, Panorama, or Equation
+== Full-Width Figure, Panorama, or Equation
 #visual_d(
-  fig: image("figures/wide_pipeline.svg", width: 100%, height: 100%, fit: "contain"),
-  summary: [*Summary caption:* One line explaining the wide architecture or derivation above.],
+  fig: visual_slot("Wide Visual Canvas · Spectrum · Architecture · Derivation\n(Replace with full-width figure or display derivation)"),
+  summary: [*Summary caption:* One concise sentence stating the main conclusion from the figure above.],
 )
 
-// 09–10 Visual Layout E — demonstrates `#pause` stepwise reveal.
-== Layout E compares two panels with stepwise reveals
+// 09–10 Visual Layout E — Side-by-Side Comparison + `#pause` stepwise reveal
+== Side-by-Side Visual Comparison (Figure A vs. Figure B)
 #visual_e(
-  a-title: [Panel A · Baseline],
-  a-fig: image("figures/panel_a.svg", width: 100%, height: 100%, fit: "contain"),
+  a-title: [First Plot or Case],
+  a-fig: visual_slot("Figure / Plot A (~2.3 : 1)"),
   a-notes: (
-    ("Key trend:", "Concise observation for the left panel."),
-    ("Implication:", "What this behavior means in practice."),
+    ("Key trend:", "Primary quantitative observation from Panel A."),
+    ("Implication:", "Direct takeaway or baseline comparison."),
   ),
-  b-title: [Panel B · Comparison],
-  b-fig: image("figures/panel_b.svg", width: 100%, height: 100%, fit: "contain"),
+  b-title: [Second Plot or Case],
+  b-fig: visual_slot("Figure / Plot B (~2.3 : 1)"),
   b-notes: (
-    ("Key trend:", "Concise observation for the right panel."),
-    ("Implication:", "Direct contrast against Panel A."),
+    ("Key trend:", "Direct visual contrast against Panel A."),
+    ("Implication:", "What changes and why it matters."),
   ),
   panel-height: 336pt,
   fig-height: 152pt,
@@ -126,33 +125,33 @@ Five figure-first layouts pairing clean vector plots with structured takeaways.
 #pause
 #v(10pt)
 #align(center, text(size: sizes.caption * 0.95, fill: pal.terracotta, weight: "bold")[
-  Stepwise reveal: `#pause` works unchanged — click once to reveal this takeaway.
+  Stepwise reveal: `#pause` reveals this concluding line on the next click.
 ])
 
 // 11 Section Break 02
-= Concepts & Formulas
-Generic conceptual workflow blocks, unified math typography, and semantic theory callouts.
+= Theory & Structure
+Conceptual mechanism slots, governing equation frame, structured summaries, and booktabs tables.
 
-// 12 Generic Conceptual Flow (pure placeholder diagram slots — zero domain graphics)
-== Conceptual workflow layout with placeholder graphic slots
+// 12 Conceptual Mechanism & Intuition
+== Conceptual Mechanism & Intuition
 #concept_flow(
   (
     (
-      title: [1 · Stage A],
-      visual: visual_slot("Diagram / Graphic", height: 74pt),
-      body: [Initial state, input, or problem setup.],
+      title: [01 · Stage One],
+      visual: visual_slot("Schematic / Visual Slot\n(CeTZ or figure)", height: 74pt),
+      body: [Brief description of the opening state, input, or setting.],
       kind: "cerulean",
     ),
     (
-      title: [2 · Stage B],
-      visual: visual_slot("Diagram / Graphic", height: 74pt),
-      body: [Core mechanism, method, or transformation.],
+      title: [02 · Stage Two],
+      visual: visual_slot("Schematic / Visual Slot\n(CeTZ or figure)", height: 74pt),
+      body: [Brief description of the core mechanism or transformation.],
       kind: "navy",
     ),
     (
-      title: [3 · Stage C],
-      visual: visual_slot("Diagram / Graphic", height: 74pt),
-      body: [Target output, property, or evaluation.],
+      title: [03 · Stage Three],
+      visual: visual_slot("Schematic / Visual Slot\n(CeTZ or figure)", height: 74pt),
+      body: [Brief description of the resulting property or outcome.],
       kind: "terracotta",
     ),
   ),
@@ -162,100 +161,83 @@ Generic conceptual workflow blocks, unified math typography, and semantic theory
 #grid(
   columns: (1fr, 1fr),
   column-gutter: 22pt,
-  intuition_box(title: [Core Intuition], height: 148pt)[
-    Use a warm gold highlight block to summarize the conceptual intuition behind the workflow above in one or two concise sentences.
+  intuition_box(title: [Physical / Conceptual Intuition], height: 148pt)[
+    One concise sentence capturing the underlying physical or conceptual picture behind the diagram above.
   ],
-  theory_box([Key Takeaway], [
-    Use a cool cerulean block to highlight the primary consequence or design insight corresponding to the stages above.
+  theory_box([Key Consequence], [
+    One concise sentence summarizing the quantitative or structural consequence that follows from the mechanism.
   ], kind: "cerulean", height: 148pt),
 )
 
-// 13 Unified Formula & Theory Layout (clean "Formula" placeholder + semantic blocks)
-== Formula typography and structured theory highlight blocks
-#block(
-  width: 100%,
-  fill: pal.paper_bg,
-  stroke: 0.85pt + pal.hairline,
-  inset: (x: 24pt, y: 24pt),
-  align(center + horizon, stack(
-    dir: ttb,
-    spacing: 10pt,
-    text(size: sizes.xlarge * 1.05, fill: pal.navy)[$ "Formula" $],
-    text(size: sizes.chrome * 0.90, fill: pal.faint)[
-      Math font configured globally in `setup-hkust` (`New Computer Modern Math` + CJK fallback)
-    ],
-  )),
+// 13 Governing Equation & Formal Theory
+== Governing Equation & Formal Theory
+#figure_frame(
+  visual_slot("Governing Equation  ·  Key Expression  ·  Derivation\n(Math font: New Computer Modern Math — replace with $ ... $)"),
+  height: 126pt,
+  inset: 14pt,
 )
-#v(18pt)
+#v(16pt)
 #grid(
   columns: (1fr, 1fr, 1fr),
   column-gutter: 18pt,
-  definition_box(number: "1", title: [Title], height: 226pt)[
-    Introduce a core definition, notation, or setting concisely here.
-    #v(10pt)
-    #align(center, text(size: sizes.normal * 0.95, fill: pal.cerulean)[$ "Formula" $])
+  definition_box(number: "01", title: [Core Definition], height: 212pt)[
+    Concise statement introducing the primary object, symbol convention, or problem setting.
   ],
-  theorem_box(number: "1", title: [Title], height: 226pt)[
-    State a main theorem, relation, or theoretical guarantee here.
-    #v(10pt)
-    #align(center, text(size: sizes.normal * 0.95, fill: pal.navy)[$ "Formula" $])
+  theorem_box(number: "01", title: [Main Result], height: 212pt)[
+    Concise statement of the key theoretical claim, identity, scaling law, or validity bound.
   ],
-  intuition_box(title: [Intuition / Scope], height: 226pt)[
-    Translate the formal statement into plain language — explain why it matters and where it applies.
+  intuition_box(title: [Physical Meaning & Scope], height: 212pt)[
+    One clear sentence explaining why the result holds intuitively and where its assumptions apply.
   ],
 )
 
-// 14 Section Break 03
-= Structure & Closing
-Structured summaries, timelines, academic three-line tables, and sci-brain gadgets.
-
-// 15 Three Columns
-== Three columns highlight parallel points or contributions
+// 14 Three-Column Highlights
+== Three-Column Highlights
 #three_highlights((
-  ("Point 01", "Concise summary statement for the first parallel pillar.", (
-    ("Detail A:", "Supporting metric or note."),
-    ("Detail B:", "Additional brief detail."),
+  ("First Heading", "Short overview sentence introducing this theme, metric, or contribution.", (
+    ("Detail A:", "Concise supporting fact or evidence."),
+    ("Detail B:", "Key quantitative or practical takeaway."),
   )),
-  ("Point 02", "Concise summary statement for the second parallel pillar.", (
-    ("Detail A:", "Supporting metric or note."),
-    ("Detail B:", "Additional brief detail."),
+  ("Second Heading", "Short overview sentence introducing this theme, metric, or contribution.", (
+    ("Detail A:", "Concise supporting fact or evidence."),
+    ("Detail B:", "Key quantitative or practical takeaway."),
   )),
-  ("Point 03", "Concise summary statement for the third parallel pillar.", (
-    ("Detail A:", "Supporting metric or note."),
-    ("Detail B:", "Additional brief detail."),
+  ("Third Heading", "Short overview sentence introducing this theme, metric, or contribution.", (
+    ("Detail A:", "Concise supporting fact or evidence."),
+    ("Detail B:", "Key quantitative or practical takeaway."),
   )),
 ))
 
-// 16 Four-Part Grid
-== A 2×2 grid frames four parallel findings or questions
+// 15 Four-Part Grid (2x2)
+== Four-Part Grid
 #quad_grid((
-  ("Category 01", "Concise description of the first quadrant, scope, or finding."),
-  ("Category 02", "Concise description of the second quadrant, limitation, or contrast."),
-  ("Category 03", "Concise description of the third quadrant or transfer property."),
-  ("Category 04", "Concise description of the fourth quadrant or future direction."),
+  ("First Topic", "Concise 2–3 line description of a key finding, sub-topic, challenge, or open question."),
+  ("Second Topic", "Concise 2–3 line description keeping visual density balanced across all four quadrants."),
+  ("Third Topic", "Concise 2–3 line description; any quadrant can also hold a compact figure panel."),
+  ("Fourth Topic", "Concise 2–3 line description suitable for results, hypotheses, or discussion points."),
 ))
 
-// 17 Process & Timeline
-== A four-step workflow moves from inputs to validated outputs
+// 16 Process & Timeline
+== Process & Timeline
 #process_steps(
   (
-    ("Step 01", "Short description of the initial stage or input preparation."),
-    ("Step 02", "Short description of the core modeling or experimental step."),
-    ("Step 03", "Short description of validation, testing, or analysis."),
-    ("Step 04", "Short description of final output, synthesis, or deployment."),
+    ("Stage One", "Brief description of the opening stage, input, or milestone."),
+    ("Stage Two", "Brief description of the second stage or core step."),
+    ("Stage Three", "Brief description of the third stage or evaluation."),
+    ("Stage Four", "Brief description of the final stage or outcome."),
   ),
-  note: [Optional summary bar linking all four stages or noting key handoff criteria.],
+  note: [Optional summary note describing overall progression, dependencies, or timeline.],
 )
 
-// 18 Compact Data Table
-== Compact tables highlight exact reference numbers
+// 17 Compact Data Table (Use Sparingly)
+== Compact Data Table (Use Sparingly)
 #v(6pt)
 #data_table(
-  ("Method", "Metric A ↓", "Metric B", "Metric C", "Note"),
-  ("Baseline", "0.42", "8.4", "12", "Reference"),
-  ("Variant A", "0.36", "41.0", "60", "Comparison"),
-  ("Proposed", "0.26", "8.6", "12", "Highlighted row"),
-  ("Ablation", "0.33", "8.5", "12", "Ablated"),
+  ("Category", "Column A", "Column B", "Column C", "Notes"),
+  ("Entry 1", "Value", "Value", "Value", "Brief annotation"),
+  ("Entry 2", "Value", "Value", "Value", "Brief annotation"),
+  ("Entry 3 (Highlight)", "Value", "Value", "Value", "Key result"),
+  ("Entry 4", "Value", "Value", "Value", "Brief annotation"),
   highlight: (2,),
 )
 #v(18pt)
@@ -263,48 +245,12 @@ Structured summaries, timelines, academic three-line tables, and sci-brain gadge
   Footnote: Prefer plots (Layouts A–E) whenever visualizing trends; reserve tables for exact reference numbers.
 ], accent: pal.hairline, fill: pal.matte, height: 52pt)
 
-// 19 Native sci-brain layouts and callouts inherit the HKUST editorial style.
-== sci-brain layouts and gadgets inherit the HKUST style
-#spread(
-  [
-    #callout([Definition], [
-      A slide theme is a *palette* plus a *type scale* plus *Touying page chrome*.
-      Every sci-brain gadget reads tokens from `deck.palette`.
-    ], kind: "info")
-    #v(16pt)
-    #rail_pull[One palette drives figures, cards, formulas, and headers together.]
-    #v(18pt)
-    #stacked_bar(
-      [Slide real estate allocation],
-      (label: [Visuals], pct: 58, color: pal.navy),
-      (label: [Key points], pct: 28, color: pal.cerulean),
-      (label: [Takeaway], pct: 14, color: pal.terracotta),
-      height: 22pt,
-    )
-  ],
-  [
-    #callout([Strict ≤ 4-color discipline], [
-      Change a token in `palette-overrides:` and every callout, rule, and card updates cleanly on rebuild.
-    ], kind: "primary")
-    #v(16pt)
-    #callout([Drop-in compatibility], [
-      `spread`, `twocol`, `stat_row`, `data_table`, `concept_flow`, and `#pause` all work seamlessly with `/hkust-slides`.
-    ], kind: "intuition")
-    #v(18pt)
-    #stat_row(
-      (value: [≤ 4], label: [Colors / slide]),
-      (value: [1:1], label: [PPTX geometry]),
-    )
-  ],
-  ratio: (1.25fr, 1fr),
-)
-
-// 20 Summary & Closing
+// 18 Summary & Takeaways
 #(deck.closing-slide)(
   takeaways: (
-    ("First key takeaway", [One crisp sentence stating the primary conclusion the audience should remember.]),
-    ("Second key takeaway", [One crisp sentence summarizing the methodological or theoretical insight.]),
-    ("Third key takeaway", [One crisp sentence noting broader impact, limitations, or open directions.]),
+    ("Key Takeaway One", [One concise sentence highlighting the primary result or message.]),
+    ("Key Takeaway Two", [One concise sentence highlighting the core insight or contribution.]),
+    ("Key Takeaway Three", [One concise sentence pointing to future impact or next steps.]),
   ),
   contact: [
     Author Name \
@@ -316,7 +262,7 @@ Structured summaries, timelines, academic three-line tables, and sci-brain gadge
   ],
 )
 
-// 21 Focus closing statement
+// 19 Focus Statement
 #(deck.focus-slide)(kicker: [CLOSING STATEMENT])[
-  One memorable closing message or core research question goes here.
+  One concise closing statement or central question for discussion.
 ]
