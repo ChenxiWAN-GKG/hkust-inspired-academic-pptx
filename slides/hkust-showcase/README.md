@@ -1,9 +1,10 @@
 # HKUST Showcase Deck (Typst + Touying + sci-brain-slides)
 
 - Resolved package specifier on line 1 of `main.typ`: `@preview/sci-brain-slides:0.2.0`
-  (Touying `0.7.4`; verified on Typst `0.15.1`).
+  (Touying `0.7.4`, CeTZ `0.5.2`; verified on Typst `0.15.1`).
 - House theme module: `../../hkust-typst/lib.typ` (`setup-hkust`, exact `960 × 540 pt`
-  1:1 PPTX canvas). Full reference: [`../../hkust-typst/README.md`](../../hkust-typst/README.md).
+  1:1 PPTX canvas, minimal clutter-free footer by default, strict ≤ 4-color Editorial Academic Triad).
+  Full reference: [`../../hkust-typst/README.md`](../../hkust-typst/README.md).
 
 ## Build (from the repository root)
 
@@ -28,11 +29,10 @@ typst compile slides/hkust-showcase/main.typ slides/hkust-showcase/main.pdf \
 
 ## Contents of `main.pdf`
 
-17 rendered pages (`960 × 540 pt`) faithfully matching the 13 PPTX slides in `previews/`:
-navy cover, contents cards (no redundant section break beforehand), automatic navy
-section dividers with subtitles, Visual Layouts A–E (Layout E includes a `#pause` reveal
-spanning 2 pages), three-column highlights, 2×2 grid, process timeline with connector
-rail, classic three-line booktabs `data_table`, a native sci-brain `spread` + `callout` +
-`rail_pull` + `stacked_bar` + `hl` composition, closing summary/thank-you slide, and a
-navy focus statement slide. Sample SVG figures in `figures/` were generated with
-`scripts/matplotlib_theme.py`.
+22 rendered pages (`960 × 540 pt`) covering the full unified PPTX + Typst layout system:
+Dark & Light covers (with optional HKUST(GZ) AMAT reversed/dark logos), tonal contents cards,
+automatic navy section dividers, Visual Layouts A–E (Layout E includes a `#pause` reveal),
+a native CeTZ 3-stage conceptual diagram paired with intuition blocks, color-coded
+`equation_anatomy`, formal `definition_box` / `theorem_box` / `intuition_box`, three-column
+highlights, 2×2 grid, process timeline, classic booktabs `data_table`, `sci-brain-slides`
+gadgets, closing summary/thank-you slide, and a navy focus statement slide.

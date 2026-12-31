@@ -1,6 +1,6 @@
 ---
 name: hkust-slides
-description: User trigger. Use when building or converting a Typst + Touying scientific slide deck in the HKUST / HKUST(GZ) house style (deep navy, gold, warm alabaster paper, figure-first academic layouts adapted from the HKUST PPTX template). Composes with the write-slides skill, replacing sci-brain-slides' default setup() with setup-hkust(). Trigger on /hkust-slides, "HKUST slides", "HKUST(GZ) slides", "HKUST Touying slides", or requests to use setup-hkust.
+description: User trigger. Use when building or converting a Typst + Touying scientific slide deck in the HKUST / HKUST(GZ) house style (deep navy, slate cerulean, warm ochre gold, muted terracotta on warm alabaster paper; Dark & Light covers; minimal clutter-free footers; strict <=4-color discipline; theory, equation anatomy, CeTZ diagrams, and figure-first academic layouts). Composes with the write-slides skill, replacing sci-brain-slides' default setup() with setup-hkust(). Trigger on /hkust-slides, "HKUST slides", "HKUST(GZ) slides", "HKUST Touying slides", or requests to use setup-hkust.
 ---
 
 # HKUST Academic Slides (`/hkust-slides`)
@@ -53,16 +53,19 @@ Every slide in `outline.md` starts with a Markdown task checkbox:
 
 - Audience / venue / duration: ...
 - Main claim: ...
+- Cover variant: Dark (`variant: "dark"`, default) or Light (`variant: "light"`)
 - Language / fonts: e.g. English (default) or Simplified Chinese (PingFang SC / Noto Sans SC)
 
 ## Slides
 
 - [ ] Cover (`title-slide`)
   - Title: ... / Author: ... / Venue: ... / Date: ...
-  - Logo: deck.amat-logo (or custom image / none)
+  - Logo: `deck.amat-logo` (dark cover) / `deck.amat-logo-dark` (light cover) / `none`
 - [ ] Contents (`outline_cards`, no section break before it)
   - Items: Section 1, Section 2, Section 3, Section 4
-- [ ] Section: Background (`= Section`)
+- [ ] Section: Theory & Mechanism (`= Section`)
+- [ ] <One-line claim title> (`equation_anatomy` / `definition_box` + `theorem_box`)
+  - Formula: ... / Terms: ...
 - [ ] <One-line claim title> (`visual_a`)
   - Bullets: Key point — short explanation; ...
   - Takeaway: ...
@@ -92,12 +95,11 @@ Once approved:
    touching figures or `main.typ`.
 2. **Prepare figures** into `slides/<talk-name>/figures/` (see §4 for details):
    - **Existing plotting scripts** (e.g., manuscript plots): copy/adapt the script into
-     `slides/<talk-name>/figures/` to apply the HKUST color palette and slide styling
+     `slides/<talk-name>/figures/` to apply the HKUST Editorial Academic Triad palette
      (`$HKUST_ROOT/scripts/matplotlib_theme.py`) and export crisp 300-DPI SVGs, without
      modifying the manuscript's original scripts or figures.
    - **Illustrations / schematics / diagrams**: prefer **CeTZ** (`@preview/cetz:0.5.2` +
-     `cetz-gadgets(pal)`) directly in Typst (or in `slides/<talk-name>/figures/*.typ`)
-     using `deck.palette` tokens.
+     `cetz-gadgets(pal)`) or `concept_flow` directly in Typst using `deck.palette` tokens.
    - **Unsettled / TBD plots**: leave clean built-in placeholders (omit `fig:` or use
      `visual_slot("TBD: ...")`) so the deck builds cleanly while figures are still in progress.
 3. Follow §2 and §3 below to create `slides/<talk-name>/main.typ` (leaving `outline.md`
@@ -126,12 +128,15 @@ When asked to revise an existing talk in `slides/<talk-name>/`:
 Keep the working directory at the user's active project so project figures and
 `$KB/references.bib` resolve naturally.
 
-Locate the theme source directory (`hkust-typst/lib.typ`):
+Locate the theme source directory (`hkust-typst/lib.typ`) in this order:
 1. If `hkust-typst/lib.typ` exists in the current working directory or an ancestor,
    that directory is `HKUST_ROOT`.
-2. Otherwise use `/Users/guo/Documents/hkustgz/templates/hkust-inspired-academic-pptx`.
-3. Verify `hkust-typst/lib.typ` exists before composing; if missing, ask the user for
-   the path to their `hkust-inspired-academic-pptx` clone.
+2. Else if the environment variable `$HKUST_SLIDES_ROOT` is set and contains
+   `hkust-typst/lib.typ`, use `$HKUST_SLIDES_ROOT`.
+3. Else check sibling/parent directories relative to this skill file (e.g. `../..`
+   when installed directly from the `hkust-inspired-academic-pptx` clone).
+4. Verify `hkust-typst/lib.typ` exists before composing; if not found, ask the user
+   for the path to their local `hkust-inspired-academic-pptx` clone.
 
 Never overwrite `slides/hkust-showcase/` or `slides/hkust-showcase-zh/`. When creating
 `slides/<talk-name>/main.typ` after outline approval, write it directly from the §3
@@ -143,10 +148,10 @@ version-aligned and `outline.md` is preserved untouched.
 - **Inside `HKUST_ROOT`**: import directly via
   `#import "../../hkust-typst/lib.typ": setup-hkust`.
 - **Inside another research project**: copy `$HKUST_ROOT/hkust-typst/` (the 4 `.typ`
-  files plus `assets/` if using `deck.amat-logo`) into `slides/hkust-typst/` (so the
-  project remains self-contained and portable for coauthors with `--root .`) and import
-  `#import "../hkust-typst/lib.typ": setup-hkust`. If using the bundled brand fonts
-  (`Mulish` / `Noto Sans SC`), pass `--font-path "$HKUST_ROOT/fonts"`.
+  files plus `assets/` if using `deck.amat-logo` / `deck.amat-logo-dark`) into
+  `slides/hkust-typst/` (so the project remains self-contained and portable for coauthors
+  with `--root .`) and import `#import "../hkust-typst/lib.typ": setup-hkust`. If using
+  the bundled brand fonts (`Mulish` / `Noto Sans SC`), pass `--font-path "$HKUST_ROOT/fonts"`.
 
 ## 3. Deck boilerplate (`setup-hkust`)
 
@@ -163,7 +168,8 @@ version in `hkust-typst/lib.typ`):
   cjk-font: sys.inputs.at("cjk-font", default: none),
   lang: sys.inputs.at("lang", default: "en"),
   text-size: float(sys.inputs.at("text-size", default: "20")) * 1pt,
-  footer-left: [Author Name  ·  HKUST(GZ)],
+  // Minimal footer is default (no bottom-left running title or hairline).
+  // Pass `footer-style: "classic", footer-left: [...]` only if explicitly requested.
 )
 
 #let sizes = deck.sizes
@@ -171,9 +177,13 @@ version in `hkust-typst/lib.typ`):
 #let (
   outline_cards, visual_a, visual_b, visual_c, visual_d, visual_e,
   three_highlights, quad_grid, process_steps, bottom_bar, visual_slot,
+  equation_anatomy, concept_flow,
   spread, twocol, threecol, hero, cards,
 ) = deck.layouts
-#let (figbox, callout, data_table, hl, rail_pull, stat_row, stacked_bar, fit_height) = deck.gadgets
+#let (
+  figbox, callout, data_table, hl, rail_pull, stat_row, stacked_bar, fit_height,
+  eq_term, theory_box, definition_box, theorem_box, intuition_box, takeaway_box,
+) = deck.gadgets
 // Bind HKUST slide helpers locally so `#title-slide(...)` and `#focus-slide[...]`
 // shadow sci-brain's defaults cleanly and avoid Typst 0.15 dict-call syntax:
 #let (title-slide, focus-slide, closing-slide, hkust-slide, cite-footer) = (
@@ -187,9 +197,10 @@ version in `hkust-typst/lib.typ`):
   date: [Venue  ·  Year],
 ))
 
-// Uncluttered cover slide (`visual: none` by default; `deck.amat-logo` embeds the
-// HKUST(GZ) Advanced Materials Thrust reversed logo at top-left; pass `logo: none` to omit).
+// Dark cover (default) with optional HKUST(GZ) AMAT reversed logo (or `logo: none`).
+// For a Light cover, pass `variant: "light", logo: deck.amat-logo-dark`.
 #title-slide(
+  variant: "dark",
   logo: deck.amat-logo,
   kicker: [INVITED SEMINAR],
 )
@@ -198,20 +209,19 @@ version in `hkust-typst/lib.typ`):
 #hkust-slide(title: [Contents], kicker: [OVERVIEW])[
   #outline_cards(items: (
     ("Background & Motivation", "Context, central question, and objectives"),
-    ("Method", "Core architecture and theoretical insight"),
+    ("Theory & Method", "Core formulation and conceptual mechanism"),
     ("Results", "Main empirical findings and ablations"),
     ("Conclusion", "Takeaways, limitations, and next steps"),
   ))
 ]
 ```
 
-**Why `setup-hkust` instead of `setup(theme: "brand")`:** `sci-brain-slides` `setup()`
-only exposes five fixed themes and blends brand accents with lavender on a plain white
-canvas. `setup-hkust` binds the exact HKUST palette (`#003366` navy, `#E0B44C`/`#B8860B`
-gold, `#FAFAF8` warm alabaster paper, teal/coral/sage/indigo accents), exact
-`960 × 540 pt` PPTX page geometry, custom cover/section/header/footer/closing chrome,
-zero-miter cards, and HKUST-styled `data_table` (three-line booktabs) and `callout`
-while keeping every `sci-brain-slides` layout and gadget API intact.
+**Strict per-slide color discipline (Editorial Academic Triad — ≤ 4 colors/slide):**
+- **Major title (`==`)**: `pal.ink` (`#1A1F26`) on warm alabaster paper (`#FCFCFA`); `pal.white` on dark navy (`#003366`).
+- **Kicker / section eyebrow**: `pal.gold` (`#B5852A`) on light; `pal.gold_light` (`#E0B44C`) on dark.
+- **Body text**: `pal.ink` (bold lead) + `pal.muted` (`#55606E`).
+- **Multi-item cards & emphasis**: Stay within the cool structural family (`pal.navy`, `pal.cerulean`, `pal.navy_mid`) and use at most one or two warm earth highlights (`pal.terracotta` `#A84A32`, `pal.gold` `#B5852A`). Never cycle 4–5 unrelated rainbow hues on one slide.
+- **Semantic theory coding**: `cerulean` = Definition / Operator; `navy` = Theorem / Result; `gold` = Physical Intuition; `terracotta` = Key Takeaway / Contrast.
 
 **Critical Typst 0.15 syntax rules:**
 - Call functions stored in dicts with parentheses around the field access:
@@ -221,38 +231,39 @@ while keeping every `sci-brain-slides` layout and gadget API intact.
   strings (`"*38%*"` and `` "`#pause`" `` print literal characters inside strings).
 - Escape `@` in email addresses as `\@`.
 
-## 4. Slide structure, layouts, figures, and CeTZ illustrations
+## 4. Slide structure, layouts, theory blocks, and CeTZ illustrations
 
 - `= Section Title` creates a full-bleed navy section divider with automatic gold
   numbering (`01`, `02`, …). Place an optional one-line transition sentence right
   under `= Section Title` to display a light-blue subtitle on the divider.
 - `== Claim title` creates a content slide with the current section name as the gold
-  mono kicker. Keep titles **one line** (≤ ~60 Latin chars or ≤ ~20 Chinese chars)
-  and state the slide's claim rather than a generic topic label.
+  mono kicker and a clutter-free minimal footer (quiet slide number bottom-right only).
+  Keep titles **one line** (≤ ~60 Latin chars or ≤ ~20 Chinese chars) and state the
+  slide's claim rather than a generic topic label.
 - Add `#cite-footer[Author et al., Venue Year.]` at the top of a `==` slide for a
-  quiet right-aligned footer citation (automatically resets on the next slide). If a
-  talk also includes a full bibliography slide from `$KB/references.bib` (as in
-  `write-slides`), wrap `#bibliography(...)` in `text(size: sizes.caption)[...]`.
-- Use `#hkust-slide(title: [...], kicker: [...], citation: [...])[ ... ]` (or
-  `#(deck.slide)(...)`) when a slide needs a custom kicker (e.g., `OVERVIEW` on
-  Contents before the first `= Section`).
+  quiet bottom-left citation (automatically resets on the next slide).
+- Use `#hkust-slide(title: [...], kicker: [...], citation: [...])[ ... ]` when a slide
+  needs a custom kicker (e.g., `OVERVIEW` on Contents before the first `= Section`).
 
 Choose the layout that best fits each slide's visual structure (all support `#pause`):
 
 | Slide purpose | Layout / call | Ideal figure ratio & key arguments |
 |---|---|---|
-| Cover | `#title-slide(...)` | `visual: none` (default uncluttered cover, or `image(...)`), `logo:`, `logo-align: top + left`, `logo-box:`, `kicker:`, `extra:` |
+| Cover (Dark / Light) | `#title-slide(...)` | `variant: "dark" \| "light"`, `visual: none \| image(...)`, `logo:` (`deck.amat-logo` / `deck.amat-logo-dark`), `kicker:` |
 | Contents / Roadmap | `#outline_cards(...)` | `items: ((title, sub[, color]), ...)` or omit for `auto` from `=` headings |
 | Points + takeaway + figure | `#visual_a(...)` | Right fig `~1.3:1`; `bullets: ((lead, body), ...)`, `takeaway:`, `fig:`, `caption:` |
 | Hero plot + 2 callouts + bar | `#visual_b(...)` | Wide plot `~2:1`; `fig:`, `observation:`, `insight:`, `bottom:` |
 | Synthesis diagram + 3 themes | `#visual_c(...)` | Left visual `~1.65:1`; `fig:`, `themes: ((title, body[, color]), ...)`, `label:` |
 | Full-width wide figure | `#visual_d(...)` | Panoramic `~2.7:1`; `fig:`, `caption:`, `summary:` |
 | Side-by-side A/B comparison | `#visual_e(...)` | Two `~2.3:1` plots; `a-title/a-fig/a-notes`, `b-...`; pass `panel-height: 336pt` if adding `#pause` text below |
+| Equation anatomy | `#equation_anatomy(...)` + `#eq_term(...)` | Display equation with color-tagged terms + aligned arrows + 2–4 semantic cards (`cerulean`, `gold`, `terracotta`, `navy`) |
+| Theory & intuition blocks | `#definition_box`, `#theorem_box`, `#intuition_box`, `#takeaway_box`, `#theory_box` | Soft 8% semantic tint + zero-miter left bar (auto-localized for `lang: "zh"`) |
+| Conceptual flow strip | `#concept_flow(...)` | Array of `(title:, visual:, math:, body:, kind:)` dicts joined by crisp navy arrows |
 | Three parallel contributions | `#three_highlights((...))` | `((title, overview, ((lead, detail), ...)), ...)` (3 items) |
 | 2×2 findings / framework | `#quad_grid((...))` | `((title, body[, color]), ...)` (4 items; body can contain compact figures) |
 | Multi-step workflow / timeline | `#process_steps((...))` | `((title, body), ...)` (N steps with horizontal connector rail), `note:` |
 | Exact reference numbers | `#data_table(...)` | Classic HKUST three-line booktabs table; `highlight: (row_idx,)`, `highlight-col:` |
-| Mixed / custom compositions | `spread`, `twocol`, `threecol`, `callout`, `rail_pull`, `stat_row`, `stacked_bar`, `theorem`, `proof_box` | Native `sci-brain-slides` components — all inherit HKUST tokens; `callout` uses HKUST zero-miter styling |
+| Mixed / custom compositions | `spread`, `twocol`, `threecol`, `callout`, `rail_pull`, `stat_row`, `stacked_bar` | Native `sci-brain-slides` components — all inherit HKUST tokens; `callout` supports `kind: "info" \| "primary" \| "intuition" \| "takeaway"` |
 | Summary + Thank You closing | `#closing-slide(...)` | `takeaways: ((title, body), ...)`, `contact:`, `thanks-title:` |
 | Final statement / quote | `#focus-slide(kicker: [...])[...]` | Full-bleed navy statement with gold vertical bar |
 
@@ -260,8 +271,8 @@ Choose the layout that best fits each slide's visual structure (all support `#pa
 - **Adapting existing manuscript plotting scripts:** Never overwrite the manuscript's
   original scripts or paper figures. Copy the script into `slides/<talk-name>/figures/`
   (or import its data loader), apply `$HKUST_ROOT/scripts/matplotlib_theme.py`
-  (`apply_theme()` and `PALETTE`: navy `#003366`, teal `#2C6E7F`, coral `#C2593F`,
-  sage `#2F7D5B`, indigo `#4E5D94`, clean despined white axes, slide-legible font sizes),
+  (`apply_theme()` and `PALETTE`: navy `#003366`, cerulean `#2B6287`, gold `#B5852A`,
+  terracotta `#A84A32`, warm ivory `#FCFCFA` or transparent axes, slide-legible fonts),
   match the layout's ideal aspect ratio above, and export as **SVG** (`dpi=300`).
 - **SVG sizing inside layouts:** Inside `visual_a`–`visual_e`, pass
   `image("figures/name.svg", width: 100%, height: 100%, fit: "contain")` so figures
@@ -273,8 +284,8 @@ Choose the layout that best fits each slide's visual structure (all support `#pa
   #let (tensor, automaton-state, edge, flowbox) = cetz-gadgets(pal)
   // Wrap fixed-coordinate canvases in `fit_height(280pt, canvas(...))` to fit a frame cleanly.
   ```
-  Use `pal.teal`, `pal.coral`, `pal.sage`, `pal.indigo`, `pal.navy`, `pal.ink`, and
-  `pal.hairline` inside CeTZ `draw` calls so illustrations match plots and cards.
+  Use `pal.navy`, `pal.cerulean`, `pal.gold`, `pal.terracotta` (and their `*_pale`
+  tints) inside CeTZ `draw` calls so illustrations match plots, equations, and cards.
 - **Placeholders for unsettled plots:** When a plot is not settled yet, omit `fig:`
   (uses the built-in matte placeholder) or pass `fig: visual_slot("TBD: <what goes here>")`
   so the deck compiles cleanly while data/figures are still evolving.
@@ -292,17 +303,16 @@ or `hkust-typst/layouts.typ`.
   (Simplified, HKUST(GZ) default) or `--input cjk-font="PingFang HK" --input lang=zh`
   (Hong Kong Traditional). Setting `lang: "zh"` automatically increases CJK line
   leading, strips redundant spaces after full-width colons (`：`), disables faux-italic
-  on Chinese citations/pull-quotes, and localizes default card/closing labels. See
-  `$HKUST_ROOT/slides/hkust-showcase-zh/` for a complete 17-page Chinese reference deck.
+  on Chinese citations/pull-quotes, and localizes default card, theory-box, and closing
+  labels. See `$HKUST_ROOT/slides/hkust-showcase-zh/` for a complete 22-page Chinese reference deck.
 - **HKUST brand-exact bundled fonts (cross-platform):** `$HKUST_ROOT/fonts/` bundles
   OFL-licensed `"Mulish"` (official English body font, formerly Muli) and
   `"Noto Sans SC"` (思源黑体). Pass `--font-path "$HKUST_ROOT/fonts"` on every
   `typst compile` / `typst watch` command, with
   `--input font=Mulish --input cjk-font="Noto Sans SC" --input lang=zh`.
 - **Never** list uninstalled font names in fallback arrays (Typst warns on every
-  missing family). For Matplotlib plots with Chinese text, add `"PingFang SC"` (or
-  register `NotoSansSC[wght].ttf` via `matplotlib.font_manager.addfont`) to
-  `plt.rcParams["font.sans-serif"]`.
+  missing family). For Matplotlib plots with Chinese text, call `apply_theme(cjk=True)`
+  or register `NotoSansSC[wght].ttf` via `matplotlib.font_manager.addfont`.
 
 ## 6. Compile and visually verify
 
@@ -332,10 +342,10 @@ bug to fix (tighten prose, reduce `fig-height:`/`panel-height:`, or split the sl
 2. Inspect **every rendered page** (including all `#pause` subslides) visually via
    PDF/PNG rendering:
    - Every `==` slide title fits cleanly on one line with balanced air above and below.
-   - Figures and CeTZ illustrations are crisp, legible, unclipped, and aligned with companion cards.
+   - Every slide adheres to the ≤ 4-color discipline with a clean minimal footer.
+   - Figures, equations, and CeTZ illustrations are crisp, legible, unclipped, and aligned.
    - No literal markdown/backtick artifacts (`*bold*`, `` `#pause` ``) from string arguments.
    - Closing navy panel contact/acknowledgments have clean bottom margin (no clipping).
-3. Run `how-to-review-figure` on figure-heavy slides if available.
-4. Report the `.typ`, `outline.md`, and `.pdf` paths, resolved
+3. Report the `.typ`, `outline.md`, and `.pdf` paths, resolved
    `@preview/sci-brain-slides:<version>`, exact compile command, and any unverified steps
    (or remaining `TBD` placeholders).

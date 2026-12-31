@@ -1,7 +1,7 @@
 // Public entrypoint for the HKUST-inspired sci-brain-slides theme.
 // Drop-in companion to `@preview/sci-brain-slides:0.2.0`:
 // returns the same `(theme, palette, sizes, font, gadgets, layouts)` shape as
-// `setup()`, plus HKUST slide-level helpers.
+// `setup()`, plus HKUST slide-level helpers and theory/equation gadgets.
 
 #import "@preview/touying:0.7.4": *
 #import "@preview/sci-brain-slides:0.2.0": type-scale, gadgets as sci-gadgets, layouts as sci-layouts
@@ -26,6 +26,7 @@
   text-size: 20pt,
   sizes: (:),
   palette-overrides: (:),
+  footer-style: "minimal",
   footer-left: none,
   extra-config: (:),
 ) = {
@@ -44,9 +45,9 @@
       indent: 0pt,
       body-indent: 0.65em,
       spacing: 0.6em,
-      marker: text(font: font-family, fill: pal.teal, size: 0.72em)[▪],
+      marker: text(font: font-family, fill: pal.cerulean, size: 0.72em)[▪],
     )
-    show raw.where(block: false): set text(font: mono-family, size: 0.88em, fill: pal.teal_deep)
+    show raw.where(block: false): set text(font: mono-family, size: 0.88em, fill: pal.cerulean_deep)
     show math.equation: set text(font: "New Computer Modern Math")
     show: touying-slides.with(
       config-page(
@@ -78,6 +79,7 @@
         palette: pal,
         sizes: scale,
         mono-font: mono-family,
+        footer-style: footer-style,
         footer-left: footer-left,
         lang: lang,
       ),
@@ -94,11 +96,17 @@
     font: font-family,
     mono-font: mono-family,
     // Override `data_table`, `callout`, and `rail_pull` with HKUST-styled versions
-    // that preserve sci-brain-slides signatures and adapt cleanly to CJK.
+    // and expose theory/equation helpers cleanly in `deck.gadgets`.
     gadgets: sci-gadgets(pal, sizes: scale) + (
       data_table: hkust-layouts.hkust_table,
       callout: hkust-layouts.hkust_callout,
       rail_pull: hkust-layouts.hkust_rail_pull,
+      eq_term: hkust-layouts.eq_term,
+      theory_box: hkust-layouts.theory_box,
+      definition_box: hkust-layouts.definition_box,
+      theorem_box: hkust-layouts.theorem_box,
+      intuition_box: hkust-layouts.intuition_box,
+      takeaway_box: hkust-layouts.takeaway_box,
     ),
     layouts: sci-layouts(pal, sizes: scale) + hkust-layouts,
     // HKUST slide-level helpers (avoid colliding with `*`-imported sci-brain names):
@@ -109,7 +117,8 @@
     slide: hkust-slide,
     body-slide: hkust-body-slide,
     cite-footer: cite-footer,
-    // Ready-to-use HKUST(GZ) AMAT logos (paths resolve relative to hkust-typst/):
+    // Optional HKUST(GZ) AMAT logos (paths resolve relative to hkust-typst/):
+    // Use `amat-logo` on Dark cover and `amat-logo-dark` on Light cover.
     amat-logo: image("assets/amat-logo-light.png", height: 44pt),
     amat-logo-dark: image("assets/amat-logo-dark.png", height: 44pt),
   )

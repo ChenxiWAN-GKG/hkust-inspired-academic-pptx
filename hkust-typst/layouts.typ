@@ -1,5 +1,6 @@
-// HKUST body layouts (Slides 2, 4–12 of the PPTX template) built as pure-Typst
-// code-mode compositions bound to the active palette, type scale, mono font, and language.
+// HKUST body layouts, theory/equation gadgets, and conceptual diagrams.
+// Built as pure-Typst code-mode compositions bound to the active Editorial Triad palette,
+// type scale, mono font, and language (`en` / `zh`).
 // Canvas body area is 870pt x 388pt (matching PPTX 12.09in x 5.39in 1:1).
 
 #let make-hkust-layouts(pal, sizes, mono-font, lang: "en") = {
@@ -7,6 +8,21 @@
   let body-leading = if is-zh { 0.80em } else { 0.68em }
   let mono(size, fill, body, weight: "bold", style: "normal", tracking: 0pt) = {
     text(font: mono-font, size: size, fill: fill, weight: weight, style: style, tracking: tracking)[#body]
+  }
+
+  // Semantic color pairs from the Editorial Academic Triad (strict <=4 colors/slide).
+  let semantic-pair(kind) = {
+    if kind == "cerulean" or kind == "teal" or kind == "info" {
+      (pal.cerulean, pal.cerulean_pale)
+    } else if kind == "gold" or kind == "intuition" {
+      (pal.gold, pal.gold_pale)
+    } else if kind == "terracotta" or kind == "coral" or kind == "takeaway" or kind == "warning" {
+      (pal.terracotta, pal.terracotta_pale)
+    } else if kind == "sage" or kind == "success" {
+      (pal.sage, pal.sage_pale)
+    } else {
+      (pal.navy, pal.navy_pale)
+    }
   }
 
   // Zero-miter square-cornered card with optional flush top or left accent strip.
@@ -109,7 +125,7 @@
 
   // Bullet list matching PPTX: crisp square marker + bold ink lead + muted body.
   // Automatically avoids adding an extra ASCII space after full-width CJK punctuation (：、。).
-  let hkust-bullets(items, size: sizes.caption * 0.96, accent: pal.teal, gap: 11pt) = {
+  let hkust-bullets(items, size: sizes.caption * 0.96, accent: pal.cerulean, gap: 11pt) = {
     if type(items) == array {
       let n = items.len()
       let rows = items.enumerate().map(((i, it)) => {
@@ -147,12 +163,10 @@
   }
 
   // Label + body callout card used across Layouts A, B, and C.
-  // Default `left-bar: auto` uses a crisp left bar on white cards and a clean
-  // 4-sided colored border (no thick left bar) on pale cards, matching the PPTX.
   let label-card(
     label,
     body,
-    accent: pal.teal,
+    accent: pal.cerulean,
     pale: false,
     size: sizes.caption * 0.92,
     height: auto,
@@ -160,11 +174,12 @@
   ) = {
     let use-bar = if left-bar == auto { not pale } else { left-bar }
     let bg = if pale {
-      if accent == pal.coral { pal.coral_pale }
-      else if accent == pal.sage { pal.at("sage_pale", default: pal.teal_pale) }
-      else if accent == pal.indigo { pal.at("indigo_pale", default: pal.teal_pale) }
-      else if accent == pal.navy { pal.at("navy_pale", default: pal.teal_pale) }
-      else { pal.teal_pale }
+      if accent == pal.terracotta or accent == pal.coral { pal.terracotta_pale }
+      else if accent == pal.gold { pal.gold_pale }
+      else if accent == pal.sage { pal.sage_pale }
+      else if accent == pal.indigo { pal.indigo_pale }
+      else if accent == pal.navy { pal.navy_pale }
+      else { pal.cerulean_pale }
     } else {
       pal.paper_bg
     }
@@ -198,7 +213,7 @@
     }
   }
 
-  let bottom-bar(body, accent: pal.teal, fill: pal.paper_bg, height: 58pt, size: sizes.caption * 0.95) = {
+  let bottom-bar(body, accent: pal.cerulean, fill: pal.paper_bg, height: 58pt, size: sizes.caption * 0.95) = {
     block(
       width: 100%,
       height: height,
@@ -212,7 +227,7 @@
     )
   }
 
-  // Slide 12 — Classic academic three-line booktabs table (matches PPTX slide 12
+  // Classic academic three-line booktabs table (matches PPTX slide 12
   // and keeps 100% API compatibility with sci-brain-slides `data_table`).
   let hkust-data-table(
     ..rows,
@@ -252,21 +267,21 @@
       align: align-spec,
       inset: (x: 12pt, y: 12pt),
       stroke: (x, y) => (
-        top: if y == 0 { 1.5pt + pal.ink } else { none },
+        top: if y == 0 { 1.6pt + pal.navy } else { none },
         bottom: if y == 0 { 0.9pt + pal.ink }
-          else if y == nrows { 1.4pt + pal.ink }
-          else { 0.65pt + pal.hairline },
+          else if y == nrows { 1.5pt + pal.navy }
+          else { 0.6pt + pal.hairline },
         left: none,
         right: none,
       ),
       fill: (x, y) => {
         if y == 0 { pal.paper }
-        else if (y - 1) in highlight { pal.teal_pale }
-        else if highlight-col != none and x == highlight-col { pal.teal_pale }
+        else if (y - 1) in highlight { pal.navy_pale }
+        else if highlight-col != none and x == highlight-col { pal.cerulean_pale }
         else if calc.rem(y - 1, 2) == 0 { pal.paper_bg }
         else { pal.paper }
       },
-      table.header(..head.map(h => mono(sizes.chrome * (if is-zh { 0.86 } else { 0.82 }), pal.muted, upper(h), tracking: 0.05em))),
+      table.header(..head.map(h => mono(sizes.chrome * (if is-zh { 0.86 } else { 0.82 }), pal.navy, upper(h), tracking: 0.05em))),
       ..body.enumerate().map(((i, r)) => {
         let emph = i in highlight
         r.enumerate().map(((j, c)) => {
@@ -275,7 +290,7 @@
           text(
             size: size,
             weight: if is-strong { "bold" } else { "regular" },
-            fill: if is-strong { pal.teal } else { pal.muted },
+            fill: if emph or col-emph { pal.navy } else if j == 0 { pal.ink } else { pal.muted },
             number-width: "tabular",
           )[#c]
         })
@@ -290,19 +305,21 @@
     kind: "info",
     color: none,
     compact: false,
-    size: sizes.caption * 1.04,
+    size: sizes.caption * 1.02,
     height: auto,
   ) = {
     let kind-map = (
-      info: (pal.teal, pal.teal_pale),
-      primary: (pal.navy, pal.at("navy_pale", default: pal.teal_pale)),
-      secondary: (pal.indigo, pal.at("indigo_pale", default: pal.teal_pale)),
-      success: (pal.sage, pal.at("sage_pale", default: pal.teal_pale)),
-      warning: (pal.coral, pal.coral_pale),
-      danger: (pal.coral.darken(15%), pal.coral_pale),
-      accent: (pal.teal_deep, pal.teal_pale),
+      info: (pal.cerulean, pal.cerulean_pale),
+      primary: (pal.navy, pal.navy_pale),
+      intuition: (pal.gold, pal.gold_pale),
+      takeaway: (pal.terracotta, pal.terracotta_pale),
+      secondary: (pal.navy_mid, pal.navy_pale),
+      success: (pal.sage, pal.sage_pale),
+      warning: (pal.terracotta, pal.terracotta_pale),
+      danger: (pal.terracotta.darken(15%), pal.terracotta_pale),
+      accent: (pal.cerulean_deep, pal.cerulean_pale),
     )
-    let pair = kind-map.at(kind, default: (pal.teal, pal.teal_pale))
+    let pair = kind-map.at(kind, default: (pal.cerulean, pal.cerulean_pale))
     let c = if color != none { color } else { pair.at(0) }
     let bg = if color != none { pal.paper_bg } else { pair.at(1) }
     panel(
@@ -327,7 +344,7 @@
   let hkust-rail-pull(body) = block(
     width: 100%,
     inset: (left: 14pt, y: 6pt),
-    stroke: (left: 3.5pt + pal.accent),
+    stroke: (left: 3.5pt + pal.navy),
     {
       set par(leading: if is-zh { 0.72em } else { 0.58em })
       text(
@@ -339,10 +356,192 @@
     },
   )
 
+  // =========================================================================
+  // High-Clarity Theory, Formula & Conceptual Diagram Components
+  // =========================================================================
+
+  // Inline semantic highlight chip for Equation Anatomy slides.
+  // Usage inside display math: `$ Var[theta] <= #eq_term(kind: "cerulean")[$kappa(P^(-1) H)$] $`
+  // For tall fractions, pass e.g. `pad-y: 0.50em, baseline: 34%` for optical alignment.
+  let eq-term(body, kind: "cerulean", pad-x: 0.42em, pad-y: 0.42em, baseline: 22%) = {
+    let (ac, tint) = semantic-pair(kind)
+    box(
+      fill: tint,
+      stroke: 0.95pt + ac,
+      radius: 4pt,
+      inset: (x: pad-x, y: pad-y),
+      baseline: baseline,
+      text(fill: ac, weight: "bold", body),
+    )
+  }
+
+  // Selective academic highlight block (soft 8% semantic tint + crisp left accent bar).
+  // `kind`: "navy" (Theorem), "cerulean" (Definition/Operator), "gold" (Intuition), "terracotta" (Takeaway).
+  let theory-box(
+    title,
+    body,
+    kind: "navy",
+    height: auto,
+    compact: false,
+    size: sizes.caption * 0.98,
+  ) = {
+    let (ac, tint) = semantic-pair(kind)
+    panel(
+      stack(
+        dir: ttb,
+        spacing: if compact { 6pt } else { 9pt },
+        text(size: sizes.caption * (if is-zh { 1.0 } else { 0.98 }), weight: "bold", fill: ac)[#title],
+        {
+          set par(leading: if compact { 0.66em } else { body-leading })
+          text(size: size, fill: pal.ink)[#body]
+        },
+      ),
+      fill: tint,
+      line-color: pal.hairline,
+      left-bar: (4.5pt, ac),
+      height: height,
+      inset: if compact { (x: 15pt, y: 11pt) } else { (x: 18pt, y: 15pt) },
+    )
+  }
+
+  let definition-box(body, number: "1", title: none, height: auto, compact: false) = {
+    let prefix = if is-zh { [定义 #number] } else { [Definition #number] }
+    let full-title = if title != none { [#prefix · #title] } else { prefix }
+    theory-box(full-title, body, kind: "cerulean", height: height, compact: compact)
+  }
+
+  let theorem-box(body, label: auto, number: "1", title: none, height: auto, compact: false) = {
+    let lbl = if label != auto { label } else if is-zh { [定理] } else { [Theorem] }
+    let prefix = [#lbl #number]
+    let full-title = if title != none { [#prefix · #title] } else { prefix }
+    theory-box(full-title, body, kind: "navy", height: height, compact: compact)
+  }
+
+  let intuition-box(body, title: auto, height: auto, compact: false) = {
+    let lbl = if title != auto { title } else if is-zh { [物理直觉] } else { [Physical Intuition] }
+    theory-box(lbl, body, kind: "gold", height: height, compact: compact)
+  }
+
+  let takeaway-box(body, title: auto, height: auto, compact: false) = {
+    let lbl = if title != auto { title } else if is-zh { [核心结论] } else { [Key Takeaway] }
+    theory-box(lbl, body, kind: "terracotta", height: height, compact: compact)
+  }
+
+  // Equation Anatomy layout: centered color-tagged formula + aligned arrows + semantic term cards.
+  // `terms`: array of `(title, body)` or `(title, body, kind)` tuples.
+  let equation-anatomy(
+    equation,
+    terms,
+    eq-size: sizes.large * 1.12,
+    card-height: 196pt,
+    size: sizes.caption * 0.93,
+    note: none,
+  ) = {
+    let default-kinds = ("cerulean", "gold", "terracotta", "navy")
+    let n = calc.max(terms.len(), 1)
+    let resolved = terms.enumerate().map(((i, t)) => {
+      let k = if t.len() >= 3 { t.at(2) } else { default-kinds.at(calc.rem(i, default-kinds.len())) }
+      (t.at(0), t.at(1), k)
+    })
+    let eq-box = block(
+      width: 100%,
+      fill: pal.paper_bg,
+      stroke: 0.85pt + pal.hairline,
+      inset: (x: 20pt, y: 18pt),
+      align(center + horizon, text(size: eq-size, fill: pal.ink, equation)),
+    )
+    let arrows = grid(
+      columns: (1fr,) * n,
+      column-gutter: 18pt,
+      align: center + horizon,
+      ..resolved.map(((_, _, k)) => {
+        let (ac, _) = semantic-pair(k)
+        text(size: sizes.large * 0.95, weight: "bold", fill: ac)[↓]
+      }),
+    )
+    let cards = grid(
+      columns: (1fr,) * n,
+      column-gutter: 18pt,
+      align: top,
+      ..resolved.map(((title, body, k)) => {
+        let (ac, tint) = semantic-pair(k)
+        panel(
+          stack(
+            dir: ttb,
+            spacing: 10pt,
+            text(size: sizes.caption * 0.98, weight: "bold", fill: ac)[#title],
+            {
+              set par(leading: body-leading)
+              text(size: size, fill: pal.ink)[#body]
+            },
+          ),
+          fill: tint,
+          line-color: pal.hairline,
+          top-bar: (4.5pt, ac),
+          height: card-height,
+          inset: (x: 16pt, y: 15pt),
+        )
+      }),
+    )
+    stack(
+      dir: ttb,
+      spacing: 10pt,
+      eq-box,
+      arrows,
+      cards,
+      ..if note != none { (v(4pt), bottom-bar(note, accent: pal.navy, height: 48pt, size: size)) } else { () },
+    )
+  }
+
+  // Clean multi-stage conceptual flow strip (semantic tinted stages + crisp navy arrows).
+  // Each stage is a dict `(title: ..., body: ..., math: none, visual: none, kind: "cerulean" | "navy" | "terracotta" | "gold")`.
+  let concept-flow(
+    stages,
+    stage-height: 196pt,
+    size: sizes.caption * 0.90,
+    arrow-width: 28pt,
+  ) = {
+    let default-kinds = ("cerulean", "navy", "terracotta", "gold")
+    let cols = ()
+    let cells = ()
+    for (i, st) in stages.enumerate() {
+      let k = st.at("kind", default: default-kinds.at(calc.rem(i, default-kinds.len())))
+      let (ac, tint) = semantic-pair(k)
+      if i > 0 {
+        cols.push(arrow-width)
+        cells.push(align(center + horizon, text(size: sizes.large * 1.05, weight: "bold", fill: pal.navy)[→]))
+      }
+      cols.push(1fr)
+      let vis = st.at("visual", default: none)
+      let eq = st.at("math", default: none)
+      cells.push(panel(
+        stack(
+          dir: ttb,
+          spacing: 8pt,
+          text(size: sizes.caption * 0.98, weight: "bold", fill: ac)[#st.title],
+          ..if vis != none { (align(center + horizon, vis),) } else { () },
+          ..if eq != none { (align(center, text(size: sizes.caption * 1.02, fill: pal.ink, eq)),) } else { () },
+          line(length: 100%, stroke: 0.6pt + pal.hairline),
+          {
+            set par(leading: body-leading)
+            text(size: size, fill: pal.text_soft)[#st.body]
+          },
+        ),
+        fill: tint,
+        line-color: pal.hairline,
+        top-bar: (4pt, ac),
+        height: stage-height,
+        inset: (x: 15pt, y: 13pt),
+      ))
+    }
+    grid(columns: cols, align: horizon, ..cells)
+  }
+
   return (
     // Slide 2: Contents (explicit items or auto from level-1 headings).
+    // Strict <=4-color cycle: cool tonal progression (Navy -> Cerulean -> Mid Navy) + warm Gold capstone.
     "outline_cards": (items: auto, accent-cycle: none, size: sizes.normal * 0.88, row-height: auto) => {
-      let cycle = if accent-cycle != none { accent-cycle } else { (pal.teal, pal.indigo, pal.coral, pal.sage) }
+      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy, pal.cerulean, pal.navy_mid, pal.gold) }
       let render-list(entries) = {
         let n = calc.max(entries.len(), 1)
         let gap = if n <= 4 { 17pt } else { 11pt }
@@ -394,7 +593,6 @@
     },
 
     // Slide 4 — Visual Layout A: left text card + takeaway callout, right figure.
-    // Left column aligns bottom-to-bottom with right figure frame (`fig-height`).
     "visual_a": (
       points-title: auto,
       bullets: (),
@@ -403,7 +601,8 @@
       fig: none,
       caption: none,
       ratio: (41.5fr, 58.5fr),
-      accent: pal.teal,
+      accent: pal.cerulean,
+      takeaway-accent: pal.terracotta,
       size: sizes.caption * 0.96,
       fig-height: 384pt,
       takeaway-height: 86pt,
@@ -434,7 +633,7 @@
             (label-card(
               tk-label,
               takeaway,
-              accent: accent,
+              accent: takeaway-accent,
               pale: true,
               left-bar: false,
               size: size * 0.94,
@@ -460,8 +659,8 @@
       insight: [],
       bottom: none,
       ratio: (2.43fr, 1fr),
-      accent: pal.teal,
-      insight-color: pal.coral,
+      accent: pal.cerulean,
+      insight-color: pal.terracotta,
       size: sizes.caption * 0.91,
       fig-height: 308pt,
       card-height: auto,
@@ -491,7 +690,7 @@
           ),
         ),
         ..if bottom != none {
-          (bottom-bar(bottom, accent: accent, height: bottom-height, size: sizes.caption * 0.94),)
+          (bottom-bar(bottom, accent: pal.navy, height: bottom-height, size: sizes.caption * 0.94),)
         } else { () },
       )
     },
@@ -508,7 +707,7 @@
       card-height: auto,
     ) => {
       let lbl = if label != auto { label } else if is-zh { [三大核心维度] } else { [THREE KEY THEMES] }
-      let cycle = if accent-cycle != none { accent-cycle } else { (pal.coral, pal.indigo, pal.teal) }
+      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy, pal.cerulean, pal.terracotta) }
       let n = calc.max(themes.len(), 1)
       let gap = 13pt
       let header-reserve = 25pt
@@ -530,7 +729,7 @@
           dir: ttb,
           spacing: 0pt,
           block(height: header-reserve, align(left + top,
-            mono(sizes.chrome * (if is-zh { 0.86 } else { 0.82 }), pal.coral, lbl, tracking: 0.05em))),
+            mono(sizes.chrome * (if is-zh { 0.86 } else { 0.82 }), pal.gold, lbl, tracking: 0.05em))),
           stack(dir: ttb, spacing: gap, ..themes.enumerate().map(((i, item)) => {
             let c = if item.len() >= 3 { item.at(2) } else { cycle.at(calc.rem(i, cycle.len())) }
             panel(
@@ -557,7 +756,7 @@
       fig: none,
       caption: none,
       summary: none,
-      accent: pal.teal,
+      accent: pal.navy,
       size: sizes.caption * 0.95,
       fig-height: auto,
       bottom-height: 56pt,
@@ -583,12 +782,10 @@
     },
 
     // Slide 8 — Visual Layout E: side-by-side dual visual comparison panels.
-    // Real figures sit directly on clean white (no gray box behind white SVG);
-    // placeholders use the subtle matte slot.
     "visual_e": (
       a-label: [PANEL A], a-title: [First Plot or Case], a-fig: none, a-notes: (),
       b-label: [PANEL B], b-title: [Second Plot or Case], b-fig: none, b-notes: (),
-      a-color: pal.teal, b-color: pal.coral,
+      a-color: pal.cerulean, b-color: pal.terracotta,
       size: sizes.caption * 0.92,
       fig-height: 166pt,
       panel-height: 384pt,
@@ -626,9 +823,9 @@
       )
     },
 
-    // Slide 9 — Three-column highlights (full-height cards matching PPTX).
+    // Slide 9 — Three-column highlights (2 cool tones + 1 warm focal tone).
     "three_highlights": (items, accent-cycle: none, size: sizes.caption * 0.92, card-height: 384pt) => {
-      let cycle = if accent-cycle != none { accent-cycle } else { (pal.teal, pal.coral, pal.sage) }
+      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy, pal.cerulean, pal.terracotta) }
       grid(
         columns: (1fr, 1fr, 1fr),
         column-gutter: 19pt,
@@ -661,9 +858,9 @@
       )
     },
 
-    // Slide 10 — Four-part 2x2 grid (figures can also sit inside any body).
+    // Slide 10 — Four-part 2x2 grid (3 cool tonal steps + 1 warm focal corner).
     "quad_grid": (items, accent-cycle: none, size: sizes.caption * 0.94, card-height: 181pt) => {
-      let cycle = if accent-cycle != none { accent-cycle } else { (pal.coral, pal.teal, pal.indigo, pal.sage) }
+      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy, pal.cerulean, pal.navy_mid, pal.terracotta) }
       grid(
         columns: (1fr, 1fr),
         column-gutter: 23pt,
@@ -700,7 +897,7 @@
 
     // Slide 11 — Process & timeline with horizontal connector rail behind step badges.
     "process_steps": (steps, note: none, accent-cycle: none, size: sizes.caption * 0.94, card-height: 214pt) => {
-      let cycle = if accent-cycle != none { accent-cycle } else { (pal.teal, pal.indigo, pal.coral, pal.sage) }
+      let cycle = if accent-cycle != none { accent-cycle } else { (pal.navy, pal.cerulean, pal.navy_mid, pal.terracotta) }
       let n = steps.len()
       let badge-h = 37pt
       let badge-w = 40pt
@@ -756,7 +953,7 @@
             }),
             fill: pal.paper_bg,
             line-color: pal.hairline,
-            left-bar: (5pt, pal.teal),
+            left-bar: (5pt, pal.navy),
             height: note-h,
             inset: (x: 18pt, y: 10pt),
           ),)
@@ -764,7 +961,17 @@
       )
     },
 
-    // Expose helpers and HKUST-styled gadgets for custom compositions.
+    // New Theory, Formula & Conceptual Diagram layouts
+    "equation_anatomy": equation-anatomy,
+    "concept_flow": concept-flow,
+    "eq_term": eq-term,
+    "theory_box": theory-box,
+    "definition_box": definition-box,
+    "theorem_box": theorem-box,
+    "intuition_box": intuition-box,
+    "takeaway_box": takeaway-box,
+
+    // Low-level helpers & HKUST-styled gadgets for custom compositions
     "panel": panel,
     "visual_slot": visual-slot,
     "figure_frame": figure-frame,
