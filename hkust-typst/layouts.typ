@@ -515,18 +515,18 @@
       let vis = st.at("visual", default: none)
       let eq = st.at("math", default: none)
       cells.push(panel(
-        stack(
+        align(left + top, stack(
           dir: ttb,
           spacing: 8pt,
           text(size: sizes.caption * 0.98, weight: "bold", fill: ac)[#st.title],
-          ..if vis != none { (align(center + horizon, vis),) } else { () },
+          ..if vis != none { (align(center, vis),) } else { () },
           ..if eq != none { (align(center, text(size: sizes.caption * 1.02, fill: pal.ink, eq)),) } else { () },
           line(length: 100%, stroke: 0.6pt + pal.hairline),
           {
             set par(leading: body-leading)
             text(size: size, fill: pal.text_soft)[#st.body]
           },
-        ),
+        )),
         fill: tint,
         line-color: pal.hairline,
         top-bar: (4pt, ac),

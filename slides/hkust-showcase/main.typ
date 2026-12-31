@@ -1,5 +1,4 @@
 #import "@preview/sci-brain-slides:0.2.0": *
-#import "@preview/cetz:0.5.2": canvas, draw
 #import "../../hkust-typst/lib.typ": setup-hkust
 
 // HKUST house theme (Editorial Academic Triad, minimal footer by default).
@@ -20,27 +19,27 @@
 #let (spread, twocol, hero, cards) = deck.layouts
 #let (
   outline_cards, visual_a, visual_b, visual_c, visual_d, visual_e,
-  three_highlights, quad_grid, process_steps, bottom_bar,
-  equation_anatomy, concept_flow,
+  three_highlights, quad_grid, process_steps, bottom_bar, visual_slot,
+  concept_flow,
 ) = deck.layouts
 #let (
   figbox, callout, data_table, hl, rail_pull, stat_row, stacked_bar,
-  eq_term, theory_box, definition_box, theorem_box, intuition_box, takeaway_box,
+  theory_box, definition_box, theorem_box, intuition_box, takeaway_box,
 ) = deck.gadgets
 #let cite-footer = deck.cite-footer
 
 #show: deck.theme.with(config-info(
-  title: [HKUST-Inspired\ Academic Slides],
+  title: [Presentation Title\ Goes Here],
   author: [Author Name],
-  institution: [Advanced Materials Thrust  ·  Function Hub  ·  HKUST(GZ)],
-  date: [Invited Seminar  ·  December 2026],
+  institution: [Department / Thrust  ·  Institution],
+  date: [Venue / Event  ·  Date],
 ))
 
 // 01 Dark Cover (default) — deep navy + luminous gold vertical bar + optional AMAT reversed logo.
 #(deck.title-slide)(
   variant: "dark",
   logo: deck.amat-logo,
-  kicker: [INVITED SEMINAR],
+  kicker: [CONFERENCE / SEMINAR],
 )
 
 // 02 Light Cover (optional twin) — warm alabaster paper + two-tone navy/gold bar + dark AMAT logo.
@@ -48,44 +47,44 @@
   variant: "light",
   logo: deck.amat-logo-dark,
   kicker: [LIGHT COVER VARIANT  ·  OPTIONAL],
-  subtitle: [Warm alabaster canvas paired with the iconic two-tone navy & gold bar],
+  subtitle: [Optional subtitle introducing the core theme],
 )
 
 // 03 Contents — restrained tonal cool progression + warm gold capstone (<= 4 colors).
 #(deck.slide)(title: [Contents], kicker: [OVERVIEW])[
   #outline_cards(items: (
-    ("Visual & Data Layouts", "Figure-first compositions pairing clean vector plots with takeaways"),
-    ("Theory & Conceptual Diagrams", "CeTZ mechanisms, equation anatomy, and semantic theorem blocks"),
-    ("Structure & Reference Tables", "Three-column highlights, 2×2 grids, timelines, and booktabs tables"),
-    ("Summary & Closing", "Takeaway cards, dark closing panel, and focus statement slides"),
+    ("Section 01 · Visual Layouts", "Figure-first compositions pairing clean plots with concise points"),
+    ("Section 02 · Concepts & Formulas", "Abstract workflow blocks, math font placeholder, and theory callouts"),
+    ("Section 03 · Structure & Tables", "Three-column highlights, 2×2 grids, timelines, and booktabs tables"),
+    ("Section 04 · Summary & Closing", "Takeaway cards, dark closing panel, and focus statement slide"),
   ))
 ]
 
 // 04 Section Break 01
 = Visual Layouts
-Five figure-first layouts pairing clean 300-DPI vector plots with structured takeaways.
+Five figure-first layouts pairing clean vector plots with structured takeaways.
 
 // 05 Visual Layout A — with minimal bottom-left citation footer.
 == Layout A connects three observations to one takeaway
 #cite-footer[Reference: Author et al., Journal (Year).]
 #visual_a(
   bullets: (
-    ("Key point 1:", "Each curve is averaged over 20 independent seeds."),
-    ("Key point 2:", "Error drops steadily across the full forecast horizon."),
-    ("Key point 3:", "Gains hold with zero additional compute budget."),
+    ("Key point 1:", "First concise observation guiding the reader through the figure."),
+    ("Key point 2:", "Second point explaining the main trend or comparison."),
+    ("Key point 3:", "Third point connecting this evidence to your central claim."),
   ),
-  takeaway: [The proposed estimator halves long-horizon error without retraining.],
+  takeaway: [One crisp takeaway sentence summarizing what the audience should remember.],
   fig: image("figures/hero_result.svg", width: 100%, height: 100%, fit: "contain"),
 )
 
 // 06 Visual Layout B.
 == Layout B pairs a hero plot with two side callouts
-#cite-footer[Source: Benchmark dataset / experiment note.]
+#cite-footer[Reference: Dataset or experiment note.]
 #visual_b(
   fig: image("figures/hero_result.svg", width: 100%, height: 100%, fit: "contain"),
-  observation: [Error falls by *38%* at horizon 10 across all 20 seeds.\ \ Median IQR stays within ±0.03 across every test fold.],
-  insight: [Improvement grows steadily with horizon length rather than saturating early.],
-  bottom: [*Bottom-line impact:* Better long-range stability at zero inference overhead.],
+  observation: [Primary quantitative observation from the figure.\ \ Key range or error bar summary.],
+  insight: [Single decisive interpretation revealed by the comparison.],
+  bottom: [*Bottom-line impact:* One sentence translating the result into broader significance.],
 )
 
 // 07 Visual Layout C.
@@ -93,9 +92,9 @@ Five figure-first layouts pairing clean 300-DPI vector plots with structured tak
 #visual_c(
   fig: image("figures/mechanism.svg", width: 100%, height: 100%, fit: "contain"),
   themes: (
-    ("1. Data regime", "Coverage of rare regimes sets the floor on achievable error."),
-    ("2. Model assumptions", "Inductive bias controls how far the model extrapolates."),
-    ("3. Compute budget", "The central overlap is reachable under fixed latency."),
+    ("1. Theme A", "Brief description of the first dimension shown on the left."),
+    ("2. Theme B", "Brief description of the second dimension or assumption."),
+    ("3. Theme C", "Brief description of the third constraint or overlap."),
   ),
 )
 
@@ -103,23 +102,23 @@ Five figure-first layouts pairing clean 300-DPI vector plots with structured tak
 == Layout D gives one wide schematic the full slide width
 #visual_d(
   fig: image("figures/wide_pipeline.svg", width: 100%, height: 100%, fit: "contain"),
-  summary: [*Summary caption:* Four deterministic stages separate representation from calibration.],
+  summary: [*Summary caption:* One line explaining the wide architecture or derivation above.],
 )
 
 // 09–10 Visual Layout E — demonstrates `#pause` stepwise reveal.
 == Layout E compares two panels with stepwise reveals
 #visual_e(
-  a-title: [Uncorrected rollouts],
+  a-title: [Panel A · Baseline],
   a-fig: image("figures/panel_a.svg", width: 100%, height: 100%, fit: "contain"),
   a-notes: (
-    ("Key trend:", "Broad spread across individual rollout trajectories."),
-    ("Implication:", "High forecast variance compounds over time."),
+    ("Key trend:", "Concise observation for the left panel."),
+    ("Implication:", "What this behavior means in practice."),
   ),
-  b-title: [Corrected rollouts],
+  b-title: [Panel B · Comparison],
   b-fig: image("figures/panel_b.svg", width: 100%, height: 100%, fit: "contain"),
   b-notes: (
-    ("Key trend:", "Tight concentration around the true mean curve."),
-    ("Implication:", "Rollout variance drops fourfold after correction."),
+    ("Key trend:", "Concise observation for the right panel."),
+    ("Implication:", "Direct contrast against Panel A."),
   ),
   panel-height: 336pt,
   fig-height: 152pt,
@@ -131,166 +130,132 @@ Five figure-first layouts pairing clean 300-DPI vector plots with structured tak
 ])
 
 // 11 Section Break 02
-= Theory & Conceptual Diagrams
-Vector CeTZ schematics, color-coded equation anatomy, and semantic theorem blocks.
+= Concepts & Formulas
+Generic conceptual workflow blocks, unified math typography, and semantic theory callouts.
 
-// 12 CeTZ Conceptual Diagram + Intuition (generic domain-free schematic)
-== Three-stage conceptual schematic built natively in CeTZ
-#align(center, canvas(length: 1.03cm, {
-  import draw: *
-
-  // Stage 1: Input (Cerulean)
-  rect((0, 0), (8.5, 5.2), radius: 0.16, fill: pal.cerulean_pale, stroke: 0.95pt + pal.cerulean)
-  content((4.25, 4.65), text(size: 13pt, weight: "bold", fill: pal.cerulean)[1 · Stage A (Input)])
-  group({
-    translate((4.25, 2.45))
-    rotate(22deg)
-    circle((0, 0), radius: (2.6, 0.72), stroke: 0.95pt + pal.cerulean.lighten(25%), fill: none)
-    circle((0, 0), radius: (1.75, 0.46), stroke: 1.05pt + pal.cerulean, fill: none)
-    circle((0, 0), radius: (0.85, 0.22), stroke: 1.15pt + pal.navy, fill: pal.navy_pale)
-    line((-2.9, 0), (2.9, 0), stroke: (paint: pal.terracotta, thickness: 1.1pt, dash: "dashed"))
-  })
-  content((4.25, 0.62), text(size: 11.2pt, fill: pal.muted)[Initial state or input space])
-
-  // Arrow 1 -> 2
-  line((8.8, 2.6), (10.35, 2.6), stroke: 1.8pt + pal.navy, mark: (end: "stealth", fill: pal.navy))
-
-  // Stage 2: Core Mechanism (Navy)
-  rect((10.65, 0), (19.15, 5.2), radius: 0.16, fill: pal.navy_pale, stroke: 1.05pt + pal.navy)
-  content((14.9, 4.65), text(size: 13pt, weight: "bold", fill: pal.navy)[2 · Stage B (Mechanism)])
-  content((14.9, 3.22), text(size: 14pt, fill: pal.ink)[$ "Operator / Mapping" $])
-  let heights = (1.40, 1.02, 0.66, 0.30, 0.23, 0.19, 0.17)
-  for (i, bh) in heights.enumerate() {
-    let bx = 12.15 + i * 0.82
-    let col = if i < 3 { pal.navy } else { pal.faint.lighten(30%) }
-    rect((bx, 1.02), (bx + 0.50, 1.02 + bh), fill: col, stroke: none)
-  }
-  content((14.9, 0.62), text(size: 11.2pt, fill: pal.muted)[Core transformation or filtering])
-
-  // Arrow 2 -> 3
-  line((19.45, 2.6), (21.0, 2.6), stroke: 1.8pt + pal.navy, mark: (end: "stealth", fill: pal.navy))
-
-  // Stage 3: Output (Terracotta)
-  rect((21.3, 0), (29.8, 5.2), radius: 0.16, fill: pal.terracotta_pale, stroke: 0.95pt + pal.terracotta)
-  content((25.55, 4.65), text(size: 13pt, weight: "bold", fill: pal.terracotta)[3 · Stage C (Output)])
-  group({
-    translate((25.55, 2.50))
-    circle((0, 0), radius: 1.42, stroke: 0.95pt + pal.terracotta.lighten(25%), fill: none)
-    circle((0, 0), radius: 0.94, stroke: 1.05pt + pal.terracotta, fill: none)
-    circle((0, 0), radius: 0.45, stroke: 1.15pt + pal.terracotta, fill: pal.white)
-    line((-1.15, -0.62), (0.0, 0.0), stroke: 1.6pt + pal.navy, mark: (end: "stealth", fill: pal.navy))
-  })
-  content((25.55, 0.62), text(size: 11.2pt, fill: pal.muted)[Structured output or target property])
-}))
+// 12 Generic Conceptual Flow (pure placeholder diagram slots — zero domain graphics)
+== Conceptual workflow layout with placeholder graphic slots
+#concept_flow(
+  (
+    (
+      title: [1 · Stage A],
+      visual: visual_slot("Diagram / Graphic", height: 74pt),
+      body: [Initial state, input, or problem setup.],
+      kind: "cerulean",
+    ),
+    (
+      title: [2 · Stage B],
+      visual: visual_slot("Diagram / Graphic", height: 74pt),
+      body: [Core mechanism, method, or transformation.],
+      kind: "navy",
+    ),
+    (
+      title: [3 · Stage C],
+      visual: visual_slot("Diagram / Graphic", height: 74pt),
+      body: [Target output, property, or evaluation.],
+      kind: "terracotta",
+    ),
+  ),
+  stage-height: 196pt,
+)
 #v(18pt)
 #grid(
   columns: (1fr, 1fr),
   column-gutter: 22pt,
-  intuition_box(title: [Conceptual Intuition], height: 142pt)[
-    Use a warm gold highlight block to translate the schematic above into one or two plain-language sentences that any audience member can follow immediately.
+  intuition_box(title: [Core Intuition], height: 148pt)[
+    Use a warm gold highlight block to summarize the conceptual intuition behind the workflow above in one or two concise sentences.
   ],
-  theory_box([Key Consequence], [
-    Use a cool cerulean block to state the structural, physical, or quantitative consequence that follows directly from the mechanism illustrated above.
-  ], kind: "cerulean", height: 142pt),
+  theory_box([Key Takeaway], [
+    Use a cool cerulean block to highlight the primary consequence or design insight corresponding to the stages above.
+  ], kind: "cerulean", height: 148pt),
 )
 
-// 13 Equation Anatomy (generic placeholder — math font set globally via `setup-hkust`)
-== Decomposing a key equation term by term with color coding
-#v(6pt)
-#equation_anatomy(
-  $ "Equation" = #eq_term(kind: "cerulean")[$"Term 1"$] + #eq_term(kind: "gold")[$"Term 2"$] + #eq_term(kind: "terracotta")[$"Term 3"$] $,
-  (
-    (
-      "Term 1 · Primary Component",
-      [Explain the physical meaning, origin, or leading role of the first highlighted term in your governing equation.],
-      "cerulean",
-    ),
-    (
-      "Term 2 · Coupling / Scaling Term",
-      [Explain how the second highlighted term modulates, couples, or scales the overall behavior of the system.],
-      "gold",
-    ),
-    (
-      "Term 3 · Residual / Boundary Term",
-      [Explain the correction, constraint, or higher-order contribution highlighted in terracotta.],
-      "terracotta",
-    ),
-  ),
-  card-height: 186pt,
+// 13 Unified Formula & Theory Layout (clean "Formula" placeholder + semantic blocks)
+== Formula typography and structured theory highlight blocks
+#block(
+  width: 100%,
+  fill: pal.paper_bg,
+  stroke: 0.85pt + pal.hairline,
+  inset: (x: 24pt, y: 24pt),
+  align(center + horizon, stack(
+    dir: ttb,
+    spacing: 10pt,
+    text(size: sizes.xlarge * 1.05, fill: pal.navy)[$ "Formula" $],
+    text(size: sizes.chrome * 0.90, fill: pal.faint)[
+      Math font configured globally in `setup-hkust` (`New Computer Modern Math` + CJK fallback)
+    ],
+  )),
 )
-
-// 14 Formal Theory Blocks (generic Definition + Theorem + Intuition placeholders)
-== Structured theory slide with Definition, Theorem, and Intuition
+#v(18pt)
 #grid(
-  columns: (1fr, 1fr),
-  column-gutter: 22pt,
-  definition_box(number: "1", title: [Core Definition], height: 204pt)[
-    Introduce the key object, notation, or problem setting concisely here:
-    $ "Formula / Expression Placeholder" $
-    Add one brief line defining the symbols or domain above.
+  columns: (1fr, 1fr, 1fr),
+  column-gutter: 18pt,
+  definition_box(number: "1", title: [Title], height: 226pt)[
+    Introduce a core definition, notation, or setting concisely here.
+    #v(10pt)
+    #align(center, text(size: sizes.normal * 0.95, fill: pal.cerulean)[$ "Formula" $])
   ],
-  theorem_box(number: "1", title: [Main Theorem / Result], height: 204pt)[
-    State the principal theoretical guarantee, identity, or scaling law here:
-    $ "Governing Relation Placeholder" $
-    Specify the regime of validity or key assumptions concisely.
+  theorem_box(number: "1", title: [Title], height: 226pt)[
+    State a main theorem, relation, or theoretical guarantee here.
+    #v(10pt)
+    #align(center, text(size: sizes.normal * 0.95, fill: pal.navy)[$ "Formula" $])
+  ],
+  intuition_box(title: [Intuition / Scope], height: 226pt)[
+    Translate the formal statement into plain language — explain why it matters and where it applies.
   ],
 )
-#v(14pt)
-#intuition_box(title: [Takeaway & Practical Scope], height: 136pt)[
-  Use a full-width warm parchment block to summarize what the formal result implies in practice — why it matters and where its assumptions apply.
-]
 
-// 15 Section Break 03
+// 14 Section Break 03
 = Structure & Closing
 Structured summaries, timelines, academic three-line tables, and sci-brain gadgets.
 
-// 16 Three Columns
-== Three contributions follow one common principle
+// 15 Three Columns
+== Three columns highlight parallel points or contributions
 #three_highlights((
-  ("Calibration", "Uncertainty estimates stay sharp under domain shift.", (
-    ("Detail A:", "Calibrated to 3% error."),
-    ("Detail B:", "No held-out labels."),
+  ("Point 01", "Concise summary statement for the first parallel pillar.", (
+    ("Detail A:", "Supporting metric or note."),
+    ("Detail B:", "Additional brief detail."),
   )),
-  ("Robustness", "Performance degrades gracefully on corrupted inputs.", (
-    ("Detail A:", "2× noise tolerance."),
-    ("Detail B:", "Same model weights."),
+  ("Point 02", "Concise summary statement for the second parallel pillar.", (
+    ("Detail A:", "Supporting metric or note."),
+    ("Detail B:", "Additional brief detail."),
   )),
-  ("Efficiency", "Runtime cost matches a single forward pass.", (
-    ("Detail A:", "1.02× wall-clock time."),
-    ("Detail B:", "Single GPU inference."),
+  ("Point 03", "Concise summary statement for the third parallel pillar.", (
+    ("Detail A:", "Supporting metric or note."),
+    ("Detail B:", "Additional brief detail."),
   )),
 ))
 
-// 17 Four-Part Grid
+// 16 Four-Part Grid
 == A 2×2 grid frames four parallel findings or questions
 #quad_grid((
-  ("Where it works", "Stationary regimes with moderate observation noise and dense supervision across training sites."),
-  ("Where it fails", "Abrupt regime shifts violate the smoothing prior assumed inside the latent filter."),
-  ("What transfers", "The representation encoder transfers across sensors with only linear probe tuning."),
-  ("What is next", "Extend coverage guarantees to online adaptation with delayed feedback signals."),
+  ("Category 01", "Concise description of the first quadrant, scope, or finding."),
+  ("Category 02", "Concise description of the second quadrant, limitation, or contrast."),
+  ("Category 03", "Concise description of the third quadrant or transfer property."),
+  ("Category 04", "Concise description of the fourth quadrant or future direction."),
 ))
 
-// 18 Process & Timeline
+// 17 Process & Timeline
 == A four-step workflow moves from inputs to validated outputs
 #process_steps(
   (
-    ("Collect", "Curate multi-site observations and run automated quality checks."),
-    ("Model", "Fit the encoder and latent filter jointly on training folds."),
-    ("Evaluate", "Stress-test on held-out sites and shifted operating regimes."),
-    ("Deploy", "Freeze weights and monitor calibration drift weekly."),
+    ("Step 01", "Short description of the initial stage or input preparation."),
+    ("Step 02", "Short description of the core modeling or experimental step."),
+    ("Step 03", "Short description of validation, testing, or analysis."),
+    ("Step 04", "Short description of final output, synthesis, or deployment."),
   ),
-  note: [Each stage gates the next; checkpoints, configs, and random seeds are versioned together.],
+  note: [Optional summary bar linking all four stages or noting key handoff criteria.],
 )
 
-// 19 Compact Data Table
+// 18 Compact Data Table
 == Compact tables highlight exact reference numbers
 #v(6pt)
 #data_table(
-  ("Method", "RMSE ↓", "Runtime", "Params", "Note"),
-  ("Baseline", "0.42", "8.4 ms", "12 M", "Reference"),
-  ("Ensemble", "0.36", "41.0 ms", "60 M", "5× compute"),
-  ("Proposed", "0.26", "8.6 ms", "12 M", "Best"),
-  ("Ablated", "0.33", "8.5 ms", "12 M", "No filter"),
+  ("Method", "Metric A ↓", "Metric B", "Metric C", "Note"),
+  ("Baseline", "0.42", "8.4", "12", "Reference"),
+  ("Variant A", "0.36", "41.0", "60", "Comparison"),
+  ("Proposed", "0.26", "8.6", "12", "Highlighted row"),
+  ("Ablation", "0.33", "8.5", "12", "Ablated"),
   highlight: (2,),
 )
 #v(18pt)
@@ -298,7 +263,7 @@ Structured summaries, timelines, academic three-line tables, and sci-brain gadge
   Footnote: Prefer plots (Layouts A–E) whenever visualizing trends; reserve tables for exact reference numbers.
 ], accent: pal.hairline, fill: pal.matte, height: 52pt)
 
-// 20 Native sci-brain layouts and callouts inherit the HKUST editorial style.
+// 19 Native sci-brain layouts and callouts inherit the HKUST editorial style.
 == sci-brain layouts and gadgets inherit the HKUST style
 #spread(
   [
@@ -307,7 +272,7 @@ Structured summaries, timelines, academic three-line tables, and sci-brain gadge
       Every sci-brain gadget reads tokens from `deck.palette`.
     ], kind: "info")
     #v(16pt)
-    #rail_pull[One palette drives figures, cards, equations, and headers together.]
+    #rail_pull[One palette drives figures, cards, formulas, and headers together.]
     #v(18pt)
     #stacked_bar(
       [Slide real estate allocation],
@@ -319,11 +284,11 @@ Structured summaries, timelines, academic three-line tables, and sci-brain gadge
   ],
   [
     #callout([Strict ≤ 4-color discipline], [
-      Change a token in `palette-overrides:` and every callout, equation box, rule, and card updates cleanly on rebuild.
+      Change a token in `palette-overrides:` and every callout, rule, and card updates cleanly on rebuild.
     ], kind: "primary")
     #v(16pt)
     #callout([Drop-in compatibility], [
-      `spread`, `twocol`, `stat_row`, `data_table`, `equation_anatomy`, and `#pause` all work seamlessly with `/hkust-slides`.
+      `spread`, `twocol`, `stat_row`, `data_table`, `concept_flow`, and `#pause` all work seamlessly with `/hkust-slides`.
     ], kind: "intuition")
     #v(18pt)
     #stat_row(
@@ -334,24 +299,24 @@ Structured summaries, timelines, academic three-line tables, and sci-brain gadge
   ratio: (1.25fr, 1fr),
 )
 
-// 21 Summary & Closing
+// 20 Summary & Closing
 #(deck.closing-slide)(
   takeaways: (
-    ("Strict editorial discipline", [Navy/cerulean structural backbone, warm gold & terracotta highlights, and clutter-free minimal footers.]),
-    ("Theory & visual toolkit", [Dark/Light covers, CeTZ schematics, equation anatomy, semantic theorem blocks, and `#pause` reveals.]),
-    ("Unified PPTX + Typst + Matplotlib", [One color vocabulary drives PowerPoint templates, Typst decks, and 300-DPI Python plots.]),
+    ("First key takeaway", [One crisp sentence stating the primary conclusion the audience should remember.]),
+    ("Second key takeaway", [One crisp sentence summarizing the methodological or theoretical insight.]),
+    ("Third key takeaway", [One crisp sentence noting broader impact, limitations, or open directions.]),
   ),
   contact: [
     Author Name \
-    Department / HKUST(GZ) \
-    email\@hkust-gz.edu.cn \
+    Department / Institution \
+    email\@institution.edu \
     \
     *Acknowledgments* \
     Collaborators · Funding
   ],
 )
 
-// 22 Focus closing statement
-#(deck.focus-slide)(kicker: [TAKEAWAY])[
-  Figure-first, theory-ready slides in plain text — combining sci-brain's workflow with restrained academic craft.
+// 21 Focus closing statement
+#(deck.focus-slide)(kicker: [CLOSING STATEMENT])[
+  One memorable closing message or core research question goes here.
 ]

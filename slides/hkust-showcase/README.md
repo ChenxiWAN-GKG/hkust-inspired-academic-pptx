@@ -29,10 +29,10 @@ typst compile slides/hkust-showcase/main.typ slides/hkust-showcase/main.pdf \
 
 ## Contents of `main.pdf`
 
-22 rendered pages (`960 × 540 pt`) covering the full unified PPTX + Typst layout system:
-Dark & Light covers (with optional HKUST(GZ) AMAT reversed/dark logos), tonal contents cards,
-automatic navy section dividers, Visual Layouts A–E (Layout E includes a `#pause` reveal),
-a native CeTZ 3-stage conceptual diagram paired with intuition blocks, color-coded
-`equation_anatomy`, formal `definition_box` / `theorem_box` / `intuition_box`, three-column
-highlights, 2×2 grid, process timeline, classic booktabs `data_table`, `sci-brain-slides`
-gadgets, closing summary/thank-you slide, and a navy focus statement slide.
+21 rendered pages (`960 × 540 pt`) covering the full unified PPTX + Typst layout system
+with clean domain-agnostic placeholders: Dark & Light covers (with optional HKUST(GZ) AMAT
+reversed/dark logos), tonal contents cards, automatic navy section dividers, Visual Layouts
+A–E (Layout E includes a `#pause` reveal), a generic 3-stage `concept_flow` with placeholder
+graphic slots, a clean formula & theory highlight slide (`New Computer Modern Math` + CJK
+fallback), three-column highlights, 2×2 grid, process timeline, classic booktabs `data_table`,
+`sci-brain-slides` gadgets, closing summary/thank-you slide, and a navy focus statement slide.

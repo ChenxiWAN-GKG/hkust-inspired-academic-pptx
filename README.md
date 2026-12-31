@@ -14,25 +14,25 @@ Both tracks share an exact **`960 × 540 pt` (`13.333 × 7.5 in`)** 1:1 canvas, 
 
 | Dark Cover (`variant: "dark"`) | Light Cover (`variant: "light"`) | Visual Layout A (Minimal Footer) |
 | :---: | :---: | :---: |
-| ![Typst Dark Cover](previews/typst/01-cover-dark.png) | ![Typst Light Cover](previews/typst/02-cover-light.png) | ![Typst Layout A](previews/typst/03-visual-layout-a.png) |
+| ![Typst Dark Cover](previews/typst/cover-dark.png) | ![Typst Light Cover](previews/typst/cover-light.png) | ![Typst Layout A](previews/typst/visual-layout-a.png) |
 
-| CeTZ Conceptual Diagram | Equation Anatomy (`eq_term`) | Summary & Closing |
+| Conceptual Flow (Placeholder Slots) | Formula & Theory Blocks | Summary & Closing |
 | :---: | :---: | :---: |
-| ![Typst CeTZ Concept](previews/typst/04-cetz-concept.png) | ![Typst Equation Anatomy](previews/typst/05-equation-anatomy.png) | ![Typst Closing](previews/typst/06-summary-closing.png) |
+| ![Typst Concept Flow](previews/typst/concept-flow.png) | ![Typst Formula and Theory](previews/typst/formula-theory.png) | ![Typst Closing](previews/typst/summary-closing.png) |
 
-| Chinese Dark Cover (`lang: "zh"`) | Chinese Equation Anatomy |
+| Chinese Dark Cover (`lang: "zh"`) | Chinese Formula & Theory Blocks |
 | :---: | :---: |
-| ![Typst ZH Cover](previews/typst/07-zh-cover.png) | ![Typst ZH Equation Anatomy](previews/typst/08-zh-equation-anatomy.png) |
+| ![Typst ZH Cover](previews/typst/zh-cover-dark.png) | ![Typst ZH Formula and Theory](previews/typst/zh-formula-theory.png) |
 
 ### PowerPoint / Keynote (`template/HKUST_Inspired_Academic_Template.pptx`)
 
-| Dark Cover | Light Cover | Conceptual Diagram |
+| Dark Cover | Light Cover | Conceptual Flow |
 | :---: | :---: | :---: |
-| ![PPTX Dark Cover](previews/pptx/01-cover-dark.png) | ![PPTX Light Cover](previews/pptx/02-cover-light.png) | ![PPTX Concept Diagram](previews/pptx/03-concept-diagram.png) |
+| ![PPTX Dark Cover](previews/pptx/cover-dark.png) | ![PPTX Light Cover](previews/pptx/cover-light.png) | ![PPTX Concept Flow](previews/pptx/concept-flow.png) |
 
-| Equation Anatomy | Text & Figure Split | Summary & Closing |
+| Formula & Theory | Text & Figure Split | Summary & Closing |
 | :---: | :---: | :---: |
-| ![PPTX Equation Anatomy](previews/pptx/04-equation-anatomy.png) | ![PPTX Figure Split](previews/pptx/05-fig-split.png) | ![PPTX Closing](previews/pptx/06-summary-closing.png) |
+| ![PPTX Formula and Theory](previews/pptx/formula-theory.png) | ![PPTX Figure Split](previews/pptx/fig-split.png) | ![PPTX Closing](previews/pptx/summary-closing.png) |
 
 ---
 
@@ -58,8 +58,8 @@ Every slide obeys a **≤ 4-color discipline**: a calm **cool structural backbon
 Built cleanly on [`@preview/sci-brain-slides:0.2.0`](https://github.com/GiggleLiu/sci-brain-slides) (Touying `0.7.4`, CeTZ `0.5.2`) with exact `960 × 540 pt` geometry, zero-miter cards, booktabs tables, `#pause` reveals, theory/equation layouts, and bundled OFL brand fonts (**Mulish** + **Noto Sans SC**):
 
 - **Theme module**: [`hkust-typst/`](hkust-typst/) ([full API & layout docs](hkust-typst/README.md))
-- **English 22-page showcase**: [`slides/hkust-showcase/main.typ`](slides/hkust-showcase/main.typ) → [`main.pdf`](slides/hkust-showcase/main.pdf)
-- **Chinese 22-page showcase**: [`slides/hkust-showcase-zh/main.typ`](slides/hkust-showcase-zh/main.typ) → [`main.pdf`](slides/hkust-showcase-zh/main.pdf)
+- **English 21-page showcase**: [`slides/hkust-showcase/main.typ`](slides/hkust-showcase/main.typ) → [`main.pdf`](slides/hkust-showcase/main.pdf)
+- **Chinese 21-page showcase**: [`slides/hkust-showcase-zh/main.typ`](slides/hkust-showcase-zh/main.typ) → [`main.pdf`](slides/hkust-showcase-zh/main.pdf)
 - **Agent skill**: [`skills/hkust-slides/SKILL.md`](skills/hkust-slides/SKILL.md) (packaged as [`skills/hkust-slides.skill`](skills/hkust-slides.skill)), supporting checkbox-locked `outline.md` planning and visual verification
 
 ```bash

@@ -100,14 +100,21 @@ header rule, card height, color token, and typographic proportion matches the PP
 = Theory & Method
 Optional concise transition line shown on the navy section divider.
 
-== Decomposing a key equation term by term
-#equation_anatomy(
-  $ "Equation" = #eq_term(kind: "cerulean")[$"Term 1"$] + #eq_term(kind: "gold")[$"Term 2"$] + #eq_term(kind: "terracotta")[$"Term 3"$] $,
-  (
-    ("Term 1 · Primary Component", [Explain the role of the first highlighted term.], "cerulean"),
-    ("Term 2 · Coupling Term", [Explain how the second term scales or couples the system.], "gold"),
-    ("Term 3 · Residual Term", [Explain the boundary or correction contribution.], "terracotta"),
-  ),
+== Formula typography and structured theory highlight blocks
+#grid(
+  columns: (1fr, 1fr, 1fr),
+  column-gutter: 18pt,
+  definition_box(number: "1", title: [Title])[
+    Introduce a core definition concisely here.
+    $ "Formula" $
+  ],
+  theorem_box(number: "1", title: [Title])[
+    State a main theorem or relation here.
+    $ "Formula" $
+  ],
+  intuition_box(title: [Intuition / Scope])[
+    Summarize what the formal statement means in plain language.
+  ],
 )
 ```
 

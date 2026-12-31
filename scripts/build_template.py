@@ -416,7 +416,7 @@ def build_deck(out_path: Path, demo: bool = False) -> None:
     add_line(s1, 1.08, 5.26, 7.25, 5.26, color=NAVY_RULE, pt=0.9)
 
     add_text(s1, 1.08, 5.48, 7.1, 0.72,
-             "Author Name  ·  Department / Institution\nHong Kong  ·  December 2026",
+             "Author Name  ·  Department / Institution\nLocation  ·  Date",
              size=13.5, color=ICE_META, line_spacing=1.48)
 
     if demo and fig_land and fig_land.exists():
@@ -551,17 +551,17 @@ def build_deck(out_path: Path, demo: bool = False) -> None:
          "Isotropic effective geometry enables fast, low-variance sampling."),
     ] if demo else [
         (MX, TINT_CERULEAN, CERULEAN,
-         "1 · Input Representation",
-         "Domain X",
-         "Describe the initial system state, observable, or raw physical input."),
+         "1 · Stage A",
+         "Diagram / Graphic",
+         "Describe the initial state, input, or problem setup."),
         (MX + node_w + gap_n, TINT_NAVY, NAVY,
-         "2 · Core Transformation",
-         "Operator T(·)",
-         "Explain the central mechanism, coupling, or algorithmic mapping."),
+         "2 · Stage B",
+         "Diagram / Graphic",
+         "Explain the core mechanism, method, or transformation."),
         (MX + 2 * (node_w + gap_n), TINT_TERRACOTTA, TERRACOTTA,
-         "3 · Emergent Property",
-         "Output Y",
-         "Highlight the resulting invariant, reduced representation, or prediction."),
+         "3 · Stage C",
+         "Diagram / Graphic",
+         "Highlight the resulting output, property, or evaluation."),
     ]
 
     for nx, nfill, nac, nhead, nmath, ndesc in nodes:
@@ -601,72 +601,43 @@ def build_deck(out_path: Path, demo: bool = False) -> None:
     )
 
     # =========================================================================
-    # SLIDE 6: ANNOTATED EQUATION ANATOMY (Color-Coded Term Highlights)
+    # SLIDE 6: FORMULA & THEORY HIGHLIGHTS (Pure "Formula" Placeholder)
     # =========================================================================
     s6 = prs.slides.add_slide(blank)
     add_chrome(
         s6,
-        "Layout · Annotated Equation",
-        "Highlight each term of a governing equation with visual clarity",
+        "Layout · Formula & Theory",
+        "Unified formula placeholder paired with semantic highlight blocks",
         6,
     )
 
-    # Display equation built with clean generic placeholder pills directly on canvas
-    eq_y, eq_h = 1.88, 0.92
-    add_text(s6, MX, eq_y, 2.25, eq_h, "Equation  =",
-             size=24.0, italic=True, color=INK, font=FONT_SERIF,
-             align=PP_ALIGN.RIGHT, valign=MSO_ANCHOR.MIDDLE)
-
-    # Term 1 pill (Cerulean)
-    t1_x, t1_w = MX + 2.45, 2.45
-    add_rect(s6, t1_x, eq_y, t1_w, eq_h, fill=TINT_CERULEAN, line=CERULEAN, line_pt=1.1, rounded=True)
-    add_text(s6, t1_x, eq_y, t1_w, eq_h, "Term 1",
-             size=23.0, bold=True, italic=True, color=CERULEAN, font=FONT_SERIF,
+    # Clean centered display formula box (pure generic "Formula" placeholder)
+    eq_y, eq_h = 1.58, 1.48
+    add_rect(s6, MX, eq_y, CW, eq_h, fill=WHITE, line=RULE, line_pt=0.9)
+    add_text(s6, MX, eq_y + 0.22, CW, 0.72, "Formula",
+             size=32.0, italic=True, color=NAVY, font=FONT_SERIF,
              align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_text(s6, MX, eq_y + 0.98, CW, 0.34,
+             "Insert native PowerPoint / Keynote equation or paste vector formula here",
+             size=11.5, italic=True, color=FAINT, align=PP_ALIGN.CENTER)
 
-    add_text(s6, t1_x + t1_w + 0.08, eq_y, 0.48, eq_h, "+",
-             size=24.0, color=MUTED, font=FONT_SERIF,
-             align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-
-    # Term 2 pill (Warm Gold)
-    t2_x, t2_w = t1_x + t1_w + 0.64, 2.45
-    add_rect(s6, t2_x, eq_y, t2_w, eq_h, fill=TINT_GOLD, line=GOLD, line_pt=1.1, rounded=True)
-    add_text(s6, t2_x, eq_y, t2_w, eq_h, "Term 2",
-             size=23.0, bold=True, italic=True, color=GOLD, font=FONT_SERIF,
-             align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-
-    add_text(s6, t2_x + t2_w + 0.08, eq_y, 0.48, eq_h, "+",
-             size=24.0, color=MUTED, font=FONT_SERIF,
-             align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-
-    # Term 3 pill (Muted Terracotta)
-    t3_x, t3_w = t2_x + t2_w + 0.64, 2.45
-    add_rect(s6, t3_x, eq_y, t3_w, eq_h, fill=TINT_TERRACOTTA, line=TERRACOTTA, line_pt=1.1, rounded=True)
-    add_text(s6, t3_x, eq_y, t3_w, eq_h, "Term 3",
-             size=23.0, bold=True, italic=True, color=TERRACOTTA, font=FONT_SERIF,
-             align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-
-    # Three aligned semantic annotation columns with crisp vertical connectors
+    # Three clean semantic theory/highlight columns below
     aw = 3.68
     agap = (CW - 3 * aw) / 2.0
-    ann_y, ann_h = 3.62, 2.66
-    term_centers = [t1_x + t1_w / 2.0, t2_x + t2_w / 2.0, t3_x + t3_w / 2.0]
+    ann_y, ann_h = 3.44, 3.06
     anns = [
         (CERULEAN, TINT_CERULEAN,
-         "Term 1 · Primary Component",
-         "Explain the physical meaning, origin, or leading role of the first highlighted term in your equation."),
+         "Definition · Title",
+         "Introduce the core definition, key notation, or problem setting concisely here."),
+        (NAVY, TINT_NAVY,
+         "Theorem / Relation · Title",
+         "State the principal theoretical guarantee, identity, or governing relation here."),
         (GOLD, TINT_GOLD,
-         "Term 2 · Coupling / Scaling Term",
-         "Explain how the second highlighted term modulates, couples, or scales the overall behavior."),
-        (TERRACOTTA, TINT_TERRACOTTA,
-         "Term 3 · Residual / Boundary Term",
-         "Explain the correction, constraint, or higher-order contribution highlighted in terracotta."),
+         "Intuition / Scope",
+         "Translate the formal expression into one plain-language takeaway and note where it applies."),
     ]
     for i, (acol, atint, atitle, abody) in enumerate(anns):
         ax = MX + i * (aw + agap)
-        # Clean vertical pointer from pill down to annotation block
-        add_line(s6, term_centers[i], eq_y + eq_h + 0.08, ax + aw / 2.0, ann_y - 0.10,
-                 color=acol, pt=1.2, arrow_end=True)
         add_highlight_block(s6, ax, ann_y, aw, ann_h, atitle, abody, accent=acol, tint=atint)
 
     # =========================================================================
@@ -684,15 +655,15 @@ def build_deck(out_path: Path, demo: bool = False) -> None:
     # Left: Definition (Cool Mist-Blue)
     add_highlight_block(
         s7, MX, 1.56, hw, 2.84,
-        "Definition 1 · Core Definition",
-        "Introduce the key object, notation, or problem setting concisely here:\n\n    Formula / Expression Placeholder\n\nAdd one brief line defining the symbols or domain above.",
+        "Definition 1 · Title",
+        "Introduce the key object, notation, or problem setting concisely here:\n\n    Formula\n\nAdd one brief line defining the symbols or domain above.",
         accent=CERULEAN, tint=TINT_CERULEAN, body_size=14.6,
     )
     # Right: Theorem (Ice-Navy)
     add_highlight_block(
         s7, MX + hw + 0.44, 1.56, hw, 2.84,
-        "Theorem 1 · Main Theorem / Result",
-        "State the principal theoretical guarantee, identity, or scaling law here:\n\n    Governing Relation Placeholder\n\nSpecify the regime of validity or key assumptions concisely.",
+        "Theorem 1 · Title",
+        "State the principal theoretical guarantee, identity, or relation here:\n\n    Formula\n\nSpecify the regime of validity or key assumptions concisely.",
         accent=NAVY, tint=TINT_NAVY, body_size=14.6,
     )
     # Bottom: Warm Parchment Conceptual Intuition
