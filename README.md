@@ -15,9 +15,7 @@
       <strong>PowerPoint &amp; Keynote</strong><br />
       <sub>Recommended for most users</sub><br /><br />
       Open and edit 16 native vector layouts directly with zero setup and built-in CJK fallback.<br /><br />
-      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/HKUST_Inspired_Academic_Template.pptx">
-        <img src="assets/buttons/btn-pptx.svg" width="228" alt="Download .pptx (61 KB)" />
-      </a>
+      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/HKUST_Inspired_Academic_Template.pptx"><img src="assets/buttons/btn-pptx.svg" width="228" alt="Download .pptx (61 KB)" /></a>
       <br /><br />
     </td>
     <td width="33.3%" align="center" valign="top">
@@ -25,9 +23,7 @@
       <strong>Typst Starter</strong><br />
       <sub>macOS &amp; system fonts</sub><br /><br />
       Includes <code>hkust-typst/</code> plus English &amp; Chinese templates ready to compile with system fonts.<br /><br />
-      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/hkust-typst-starter.zip">
-        <img src="assets/buttons/btn-typst-starter.svg" width="228" alt="Download Typst Starter .zip (153 KB)" />
-      </a>
+      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/hkust-typst-starter.zip"><img src="assets/buttons/btn-typst-starter.svg" width="228" alt="Download Typst Starter .zip (153 KB)" /></a>
       <br /><br />
     </td>
     <td width="33.3%" align="center" valign="top">
@@ -35,9 +31,7 @@
       <strong>Typst + Brand Fonts</strong><br />
       <sub>Windows / Linux / Offline</sub><br /><br />
       Same Typst starter with bundled OFL <code>Mulish</code> &amp; <code>Noto Sans SC</code> for cross-platform parity.<br /><br />
-      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/hkust-typst-with-fonts.zip">
-        <img src="assets/buttons/btn-typst-fonts.svg" width="228" alt="Download Typst + Fonts .zip (11 MB)" />
-      </a>
+      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/hkust-typst-with-fonts.zip"><img src="assets/buttons/btn-typst-fonts.svg" width="228" alt="Download Typst + Fonts .zip (11 MB)" /></a>
       <br /><br />
     </td>
   </tr>
@@ -47,9 +41,7 @@
       <strong>AI Agent Skill</strong><br />
       <sub>Universal Agent Skill</sub><br /><br />
       Drop-in <code>/hkust-slides</code> workflow with checkbox-locked outlines and visual checks.<br /><br />
-      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/hkust-slides.skill">
-        <img src="assets/buttons/btn-skill.svg" width="228" alt="Download .skill (9 KB)" />
-      </a>
+      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/hkust-slides.skill"><img src="assets/buttons/btn-skill.svg" width="228" alt="Download .skill (9 KB)" /></a>
       <br /><br />
     </td>
     <td width="33.3%" align="center" valign="top">
@@ -57,9 +49,7 @@
       <strong>Matplotlib Theme</strong><br />
       <sub>300-DPI Python figures</sub><br /><br />
       One-line <code>apply_theme()</code> so scientific plots match the slide palette and warm ivory canvas.<br /><br />
-      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/matplotlib_theme.py">
-        <img src="assets/buttons/btn-matplotlib.svg" width="228" alt="Download matplotlib_theme.py (4 KB)" />
-      </a>
+      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/matplotlib_theme.py"><img src="assets/buttons/btn-matplotlib.svg" width="228" alt="Download matplotlib_theme.py (4 KB)" /></a>
       <br /><br />
     </td>
     <td width="33.3%" align="center" valign="top">
@@ -67,11 +57,7 @@
       <strong>Compiled PDF Previews</strong><br />
       <sub>Inspect all 20 layouts first</sub><br /><br />
       Browse the complete English and Chinese Typst showcase decks directly in your browser.<br /><br />
-      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/HKUST_Showcase_EN.pdf">
-        <img src="assets/buttons/btn-pdf-en.svg" width="108" alt="English PDF" />
-      </a>&nbsp;&nbsp;<a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/HKUST_Showcase_ZH.pdf">
-        <img src="assets/buttons/btn-pdf-zh.svg" width="108" alt="Chinese PDF" />
-      </a>
+      <a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/HKUST_Showcase_EN.pdf"><img src="assets/buttons/btn-pdf-en.svg" width="108" alt="English PDF" /></a>&nbsp;&nbsp;<a href="https://github.com/ChenxiWAN-GKG/hkust-inspired-academic-pptx/releases/latest/download/HKUST_Showcase_ZH.pdf"><img src="assets/buttons/btn-pdf-zh.svg" width="108" alt="Chinese PDF" /></a>
       <br /><br />
     </td>
   </tr>
